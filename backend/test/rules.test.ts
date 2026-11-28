@@ -189,7 +189,7 @@ test('like mutuo crea match; la mujer escribe primero y el hombre no puede', asy
       .send({ body: 'Hola, qué tal?' })
     assert.equal(blocked.status, 403)
     assert.equal(blocked.body.code, 'MUJER_PRIMERO')
-    assert.equal(blocked.body.error, 'Esperando que ella escriba')
+    assert.equal(blocked.body.error, 'Esperando que la lobita escriba')
 
     const stillEmpty = await request(app).get(`/api/matches/${matchId}`).set('Authorization', `Bearer ${lucia.token}`)
     assert.equal(stillEmpty.body.mensajes.length, 0)

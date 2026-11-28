@@ -95,7 +95,7 @@ Lucía, Mateo y el resto del grupo de Bruma ya están dentro de **Bruma Social C
    - Si compartes la ubicación y estás más lejos, no entras: hay que estar en el local.
 4. El feed muestra solo a quienes están en Bruma esta noche, salvo tú y las personas a las que ya diste like o pasaste. El interés es mutuo.
 5. **Me gusta** y **Pasar**. Si el like es mutuo, hay match.
-6. Si en el match hay una mujer, **solo ella puede enviar el primer mensaje**. El hombre ve **Esperando que ella escriba** y el campo queda bloqueado. El servidor rechaza el mensaje aunque se saltee la interfaz.
+6. Si en el match hay una lobita, **solo ella puede enviar el primer mensaje**. El lobito ve **Esperando que la lobita escriba** y el campo queda bloqueado. El servidor rechaza el mensaje aunque se saltee la interfaz.
 7. Cuando ella escribe, los dos pueden chatear. En un match sin mujer (por ejemplo dos personas de género «otro»), cualquiera puede empezar.
 8. Desde el chat se puede **Bloquear** o **Reportar**.
 

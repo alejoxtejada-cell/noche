@@ -87,13 +87,23 @@ export type ChatMessage = {
 export const GENDERS: Gender[] = ['mujer', 'hombre', 'otro']
 
 export const GENDER_LABEL: Record<Gender, string> = {
-  mujer: 'Mujer',
-  hombre: 'Hombre',
+  mujer: 'Lobita',
+  hombre: 'Lobito',
   otro: 'Otro',
 }
 
+export function lemas(interests: Gender[] | null): string[] {
+  const ambos = ['Encuentra tu lobita', 'Encuentra tu lobito']
+  if (!interests) return ambos
+  const lobita = interests.includes('mujer')
+  const lobito = interests.includes('hombre')
+  if (lobita && !lobito) return ['Encuentra tu lobita']
+  if (lobito && !lobita) return ['Encuentra tu lobito']
+  return ambos
+}
+
 export function buscaLabel(genders: Gender[]): string {
-  const names = genders.map((gender) => (gender === 'mujer' ? 'mujeres' : gender === 'hombre' ? 'hombres' : 'otros'))
+  const names = genders.map((gender) => (gender === 'mujer' ? 'lobitas' : gender === 'hombre' ? 'lobitos' : 'otros'))
   if (names.length === 0) return 'sin preferencia'
   if (names.length === 1) return names[0]
   return `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`

@@ -6,7 +6,7 @@ import { ApiError, api, mediaUrl } from '../../lib/api'
 import { useAuth } from '../../lib/auth'
 import { cierreEn, pistaMatch } from '../../lib/format'
 import { colors, font } from '../../lib/theme'
-import { buscaLabel, type Match, type Person } from '../../lib/types'
+import { buscaLabel, lemas, type Match, type Person } from '../../lib/types'
 import { Button, Notice, Screen, Spinner } from '../../components/ui'
 
 export default function Feed() {
@@ -95,15 +95,15 @@ export default function Feed() {
     return (
       <Screen testID="pantalla-feed">
         <View style={styles.empty}>
-          <Text style={styles.emptyTitle}>Todavía no entraste a un local.</Text>
-          <Text style={styles.emptyBody}>Elige dónde estás esta noche. Sin check-in no hay feed.</Text>
+          <Text style={styles.emptyTitle}>{lemas(user?.interestedIn ?? null).join('. ')}.</Text>
+          <Text style={styles.emptyBody}>Elige el local de esta noche. Sin check-in no ves lobitos ni lobitas.</Text>
           <Button label="Elegir un lugar" onPress={() => router.push('/(main)/lugares')} testID="feed-elegir" />
         </View>
       </Screen>
     )
   }
 
-  if (loading) return <Spinner label="Mirando quién está aquí…" />
+  if (loading) return <Spinner label="Buscando lobitos y lobitas…" />
 
   const person = people[index]
   const shot = person?.photos[photo]
@@ -120,6 +120,7 @@ export default function Feed() {
           {localName}
         </Text>
         <Text style={styles.meta}>{expira ? cierreEn(expira) : 'Hasta las 6:00 a. m.'}</Text>
+        <Text style={styles.lema}>{lemas(user.interestedIn).join(' · ')}</Text>
       </View>
       {error ? (
         <View style={styles.errorBox}>
@@ -128,7 +129,13 @@ export default function Feed() {
       ) : null}
       {!person ? (
         <View style={styles.emptyOver}>
-          <Text style={styles.emptyTitle}>Nadie más en este local por ahora.</Text>
+          <Text style={styles.emptyTitle}>
+            {lemas(user.interestedIn).length === 1 && user.interestedIn.includes('mujer')
+              ? 'No hay más lobitas en este local por ahora.'
+              : lemas(user.interestedIn).length === 1
+                ? 'No hay más lobitos en este local por ahora.'
+                : 'No hay más lobitos ni lobitas en este local por ahora.'}
+          </Text>
           <Text style={styles.emptyBody}>Quédate: la noche es larga. O pasa a otro lugar.</Text>
           <Button label="Ver locales" kind="bone" onPress={() => router.push('/(main)/lugares')} />
         </View>
@@ -152,7 +159,13 @@ export default function Feed() {
               <Text style={styles.pill}>{person.verificado ? 'Ubicación verificada' : 'Sin verificar'}</Text>
               <Text style={styles.pill}>Busca {buscaLabel(person.interestedIn)}</Text>
             </View>
-            <Text style={styles.hint}>Desliza hacia arriba para ver a otra persona</Text>
+            <Text style={styles.hint}>
+              {person.gender === 'mujer'
+                ? 'Desliza hacia arriba para ver a otra lobita'
+                : person.gender === 'hombre'
+                  ? 'Desliza hacia arriba para ver a otro lobito'
+                  : 'Desliza hacia arriba para ver a alguien más'}
+            </Text>
             <View style={styles.actions}>
               <Button label="Pasar" kind="ghost" onPress={() => decidir('pass')} disabled={busy} testID="feed-pass" style={styles.action} />
               <Button label="Me gusta" kind="clay" onPress={() => decidir('like')} disabled={busy} testID="feed-like" style={styles.action} />
@@ -173,6 +186,7 @@ export default function Feed() {
               puedesEscribir: match.puedesEscribir,
               tieneMensajes: false,
               soyMujer: user.gender === 'mujer',
+              otraGenero: match.otraPersona.gender,
             })}
           </Text>
           <Button label="Ir al chat" onPress={() => router.push(`/chat/${match.id}`)} testID="match-chat" />
@@ -190,6 +204,7 @@ const styles = StyleSheet.create({
   top: { paddingHorizontal: 18, paddingBottom: 8 },
   place: { fontFamily: font.semibold, color: colors.bone, fontSize: 16 },
   meta: { fontFamily: font.text, color: colors.stamp, marginTop: 2 },
+  lema: { fontFamily: font.medium, color: colors.bone, marginTop: 4, fontSize: 13 },
   errorBox: { marginHorizontal: 18, marginTop: 8 },
   bottom: {
     marginTop: 'auto',

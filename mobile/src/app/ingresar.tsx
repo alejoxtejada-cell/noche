@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
 import { Redirect, router } from 'expo-router'
 import { ApiError } from '../lib/api'
 import { useAuth } from '../lib/auth'
@@ -30,9 +30,12 @@ export default function Ingresar() {
 
   return (
     <Screen scroll testID="pantalla-ingreso">
+      <Image source={require('../../assets/icon.png')} style={styles.hero} accessibilityLabel="Lobo de Noche" />
       <Text style={styles.kicker}>Lima</Text>
       <Title italic>Noche</Title>
-      <Text style={styles.lead}>Esta noche, en este lugar. Solo ves a quien está en el mismo local.</Text>
+      <Text style={styles.slogan}>Encuentra tu lobita</Text>
+      <Text style={styles.slogan}>Encuentra tu lobito</Text>
+      <Text style={styles.lead}>Esta noche, en este lugar. Solo ves a los lobitos y las lobitas del mismo local.</Text>
       <Field
         label="Correo"
         testID="login-email"
@@ -62,11 +65,11 @@ export default function Ingresar() {
         <View style={styles.demoRow}>
           <Pressable testID="demo-lucia" style={styles.demoBtn} onPress={() => submit('lucia@noche.demo', 'noche1234')}>
             <Text style={styles.demoName}>Lucía</Text>
-            <Text style={styles.demoMeta}>mujer</Text>
+            <Text style={styles.demoMeta}>lobita</Text>
           </Pressable>
           <Pressable testID="demo-mateo" style={styles.demoBtn} onPress={() => submit('mateo@noche.demo', 'noche1234')}>
             <Text style={styles.demoName}>Mateo</Text>
-            <Text style={styles.demoMeta}>hombre</Text>
+            <Text style={styles.demoMeta}>lobito</Text>
           </Pressable>
         </View>
       </View>
@@ -75,6 +78,7 @@ export default function Ingresar() {
 }
 
 const styles = StyleSheet.create({
+  hero: { width: '100%', height: 280, borderRadius: 28, marginBottom: 16, backgroundColor: colors.card },
   kicker: {
     fontFamily: font.medium,
     color: colors.stamp,
@@ -83,6 +87,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginBottom: 6,
   },
+  slogan: { fontFamily: font.display, color: colors.bone, fontSize: 22, lineHeight: 28 },
   lead: {
     fontFamily: font.text,
     color: colors.dim,

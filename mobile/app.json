@@ -14,18 +14,23 @@
     "android": {
       "package": "pe.noche.lima",
       "adaptiveIcon": {
-        "backgroundColor": "#0E0D0C",
+        "backgroundColor": "#110C18",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
     },
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#110C18"
+    },
     "web": {
       "favicon": "./assets/favicon.png",
       "bundler": "metro",
       "name": "Noche",
-      "backgroundColor": "#0E0D0C"
+      "backgroundColor": "#110C18"
     },
     "plugins": [
       "expo-router",

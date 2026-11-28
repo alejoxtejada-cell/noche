@@ -48,12 +48,14 @@ export default function Chats() {
   return (
     <Screen scroll testID="pantalla-chats">
       <Title>Chats</Title>
-      <Text style={styles.lead}>Si nadie escribe en 24 horas, el match expira. En un match con una mujer, ella escribe primero.</Text>
+      <Text style={styles.lead}>
+        Si nadie escribe en 24 horas, el match expira. Si hay una lobita, la lobita escribe primero.
+      </Text>
       {error ? <Notice tone="bad">{error}</Notice> : null}
       {activos.length === 0 ? (
         <View style={styles.empty}>
           <Text style={styles.emptyTitle}>Todavía no hay un match activo.</Text>
-          <Text style={styles.emptyBody}>Un like mutuo abre el chat. Pasa por la noche del local.</Text>
+          <Text style={styles.emptyBody}>Un like mutuo entre lobitos y lobitas abre el chat.</Text>
         </View>
       ) : (
         activos.map((match) => <Row key={match.id} match={match} soyMujer={user?.gender === 'mujer'} />)
@@ -77,6 +79,7 @@ function Row({ match, soyMujer }: { match: Match; soyMujer: boolean }) {
     puedesEscribir: match.puedesEscribir,
     tieneMensajes: Boolean(match.ultimo),
     soyMujer,
+    otraGenero: match.otraPersona.gender,
   })
   const preview = match.estado === 'expirado' ? 'Este match expiró' : match.ultimo?.body || pista
   return (

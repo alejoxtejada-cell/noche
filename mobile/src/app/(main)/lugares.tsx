@@ -127,7 +127,7 @@ export default function Lugares() {
       <Text style={styles.kicker}>Check-in</Text>
       <Title>¿Dónde estás esta noche?</Title>
       <Text style={styles.lead}>
-        El feed solo muestra a quienes hicieron check-in en el mismo local. La noche cierra a las 6:00 a. m.
+        El feed solo muestra a los lobitos y las lobitas con check-in en el mismo local. La noche cierra a las 6:00 a. m.
       </Text>
       {user?.checkin ? (
         <View style={styles.current}>

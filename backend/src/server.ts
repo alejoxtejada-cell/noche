@@ -392,7 +392,7 @@ export function createApp(opts: AppOptions) {
     const otherId = match.user_lo === userId ? match.user_hi : match.user_lo
     const other = mustUser(db, otherId)
     if (!canSendMessage(sender.gender as Gender, other.gender as Gender, count > 0)) {
-      throw new HttpError(403, 'Esperando que ella escriba', 'MUJER_PRIMERO')
+      throw new HttpError(403, 'Esperando que la lobita escriba', 'MUJER_PRIMERO')
     }
     const id = crypto.randomUUID()
     const createdAt = now().toISOString()
@@ -765,7 +765,7 @@ function requireAge(value: unknown): number {
 }
 
 function requireGender(value: unknown): Gender {
-  if (!isGender(value)) throw new HttpError(400, 'Elige mujer, hombre u otro', 'GENERO')
+  if (!isGender(value)) throw new HttpError(400, 'Elige lobita, lobito u otro', 'GENERO')
   return value
 }
 
@@ -783,6 +783,6 @@ function requireInterests(value: unknown): Gender[] {
     throw new HttpError(400, 'Elige a quién te interesa conocer', 'INTERES')
   }
   const unique = [...new Set(value)]
-  if (!unique.every(isGender)) throw new HttpError(400, 'El interés solo puede ser mujer, hombre u otro', 'INTERES')
+  if (!unique.every(isGender)) throw new HttpError(400, 'El interés solo puede ser lobita, lobito u otro', 'INTERES')
   return unique
 }

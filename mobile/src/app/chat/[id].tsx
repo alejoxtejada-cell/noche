@@ -104,7 +104,7 @@ export default function Chat() {
 
   const disabled = !match?.puedesEscribir
   const placeholder = match?.esperandoElla
-    ? 'Esperando que ella escriba'
+    ? 'Esperando que la lobita escriba'
     : match?.estado === 'expirado'
       ? 'Este match expiró'
       : 'Escribe un mensaje'
@@ -130,7 +130,7 @@ export default function Chat() {
       </View>
       {match?.esperandoElla ? (
         <Text style={styles.banner} testID="chat-banner">
-          Esperando que ella escriba
+          Esperando que la lobita escriba
         </Text>
       ) : null}
       {match?.estado === 'expirado' ? (

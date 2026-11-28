@@ -16,9 +16,19 @@ export function cierreEn(iso: string): string {
   return `Cierra en ${hours} h ${minutes} min`
 }
 
-export function pistaMatch(input: { esperandoElla: boolean; puedesEscribir: boolean; tieneMensajes: boolean; soyMujer: boolean }): string {
-  if (input.esperandoElla) return 'Esperando que ella escriba'
-  if (!input.tieneMensajes && input.puedesEscribir && input.soyMujer) return 'Escríbele primero'
+export function pistaMatch(input: {
+  esperandoElla: boolean
+  puedesEscribir: boolean
+  tieneMensajes: boolean
+  soyMujer: boolean
+  otraGenero?: 'mujer' | 'hombre' | 'otro'
+}): string {
+  if (input.esperandoElla) return 'Esperando que la lobita escriba'
+  if (!input.tieneMensajes && input.puedesEscribir && input.soyMujer) {
+    if (input.otraGenero === 'hombre') return 'Escríbele al lobito primero'
+    if (input.otraGenero === 'mujer') return 'Escríbele a la lobita primero'
+    return 'Escribe primero'
+  }
   if (!input.tieneMensajes && input.puedesEscribir) return 'Puedes empezar la conversación'
   return ''
 }

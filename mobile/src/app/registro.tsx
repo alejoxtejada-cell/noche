@@ -62,7 +62,7 @@ export default function Registro() {
     if (!email.includes('@')) return setError('Correo inválido')
     if (password.length < 8) return setError('La contraseña debe tener al menos 8 caracteres')
     if (!Number.isInteger(parsedAge) || parsedAge < 18) return setError('Tienes que tener 18 años o más')
-    if (!gender) return setError('Elige mujer, hombre u otro')
+    if (!gender) return setError('Elige lobita, lobito u otro')
     if (interests.length === 0) return setError('Elige a quién te interesa conocer')
     if (bio.trim().length < 1) return setError('Escribe una bio corta')
     if (photos.length < 1) return setError('Agrega de 1 a 6 fotos')
@@ -101,7 +101,7 @@ export default function Registro() {
         <Text style={styles.back}>Volver</Text>
       </Pressable>
       <Title>Crear cuenta</Title>
-      <Text style={styles.lead}>Tu perfil se ve solo dentro del local donde hagas check-in esta noche.</Text>
+      <Text style={styles.lead}>Tu perfil lo ven los lobitos y las lobitas del local donde hagas check-in esta noche.</Text>
       <Field label="Nombre" testID="reg-name" value={name} onChangeText={setName} placeholder="Lucía Vega" />
       <Field
         label="Correo"
