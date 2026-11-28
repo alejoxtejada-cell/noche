@@ -1,0 +1,50 @@
+{
+  "expo": {
+    "name": "Noche",
+    "slug": "noche",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "noche",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "pe.noche.lima"
+    },
+    "android": {
+      "package": "pe.noche.lima",
+      "adaptiveIcon": {
+        "backgroundColor": "#0E0D0C",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "name": "Noche",
+      "backgroundColor": "#0E0D0C"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-font",
+      "expo-status-bar",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Noche usa tu ubicación solo un momento, para confirmar que estás en el local. No la compartimos con otras personas."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Noche usa tus fotos para armar tu perfil.",
+          "microphonePermission": false
+        }
+      ]
+    ]
+  }
+}

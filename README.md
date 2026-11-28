@@ -1,3 +1,113 @@
-# New repo
+# Noche
 
-This repo was created by a Cursor cloud agent.
+App de citas para salir en Lima. Funciona como un feed vertical, pero solo ves a quien hizo check-in **en el mismo local, esta noche**. Los nombres de los locales son ejemplos ficticios.
+
+Hay dos partes:
+
+- `backend`: API en Node.js, Express y SQLite (`node:sqlite`).
+- `mobile`: app en React Native con Expo (TypeScript). Corre en Expo Go o en el navegador.
+
+La interfaz está en español (Perú).
+
+## Requisitos
+
+- Node.js 22 o superior (el backend usa el SQLite que viene con Node)
+- npm
+- Para el celular: Expo Go actualizado (SDK 58) en la misma red Wi-Fi
+
+## Backend
+
+En una terminal, desde la raíz del proyecto:
+
+```bash
+cd backend
+npm install
+npm run seed
+npm run dev
+```
+
+La API queda en [http://localhost:4721](http://localhost:4721). `npm run seed` crea los locales de ejemplo, los retratos y las cuentas demo, ya con check-in en Bruma hasta las 6:00 a. m. (hora de Lima). Si el backend ya está corriendo, detenlo antes de volver a sembrar.
+
+### Variables de entorno
+
+Opcionales. Si no existen, se usan estos valores:
+
+| Variable | Default | Para qué |
+| --- | --- | --- |
+| `PORT` | `4721` | Puerto de la API |
+| `JWT_SECRET` | `dev-noche-lima-cambia-esto` | Firma de la sesión |
+| `DATABASE_PATH` | `./data/noche.sqlite` | Base SQLite |
+| `UPLOAD_DIR` | `./uploads` | Fotos subidas |
+
+Puedes copiar `backend/.env.example` a `backend/.env`.
+
+En Windows (PowerShell) es el mismo flujo: `cd backend`, `npm install`, `npm run seed`, `npm run dev`.
+
+## App
+
+En otra terminal:
+
+```bash
+cd mobile
+npm install
+npx expo start --web --port 4723
+```
+
+Abre [http://localhost:4723](http://localhost:4723).
+
+`EXPO_PUBLIC_API_URL` apunta a `http://localhost:4721` en `mobile/.env`. Cámbialo si la API no está en tu máquina.
+
+### Expo Go (iPhone o Android)
+
+1. Averigua la IP de tu computadora en la red local.
+   - Mac: `ipconfig getifaddr en0`
+   - Windows: `ipconfig` y usa la IPv4 de Wi-Fi
+2. En `mobile/.env` pon `EXPO_PUBLIC_API_URL=http://TU_IP:4721`
+3. Desde `mobile`, corre `npx expo start` y escanea el QR con Expo Go.
+4. El teléfono y la computadora tienen que estar en la misma Wi-Fi. El backend escucha en `0.0.0.0`.
+
+En el emulador de Android la API suele ser `http://10.0.2.2:4721`.
+
+## Cuentas demo
+
+Contraseña de todas: `noche1234`
+
+| Correo | Quién | Para probar |
+| --- | --- | --- |
+| `lucia@noche.demo` | Lucía, mujer, 27 | Feed de hombres en Bruma |
+| `mateo@noche.demo` | Mateo, hombre, 29 | Feed de mujeres en Bruma |
+| `alonso@noche.demo` | Alonso, hombre | Match con Camila: él todavía no puede escribir |
+| `camila@noche.demo` | Camila, mujer | El otro lado de ese match: ella escribe primero |
+| `renata@noche.demo` | Renata, mujer | Chat ya abierto con Diego |
+| `diego@noche.demo` | Diego, hombre | Puede responder porque Renata ya escribió |
+
+En el login también hay dos atajos: Lucía y Mateo.
+
+Lucía, Mateo y el resto del grupo de Bruma ya están dentro de **Bruma Social Club (ejemplo)**, en Barranco. Andrea está en Miraflores y Luis en San Isidro, así que no salen en ese feed.
+
+## Probar el flujo completo
+
+1. Crea una cuenta (nombre, edad de 18 o más, género, a quién te interesa, bio y de 1 a 6 fotos). En la web puedes usar **Usar foto de ejemplo**.
+2. En Lugares, elige **Bruma Social Club (ejemplo)** y toca **Estoy aquí**.
+3. La app pide la ubicación recién ahí, y solo en primer plano.
+   - Si estás a menos de 150 m, el check-in queda como **Ubicación verificada**.
+   - Si niegas el permiso, aparece **Continuar sin verificar**.
+   - Si compartes la ubicación y estás más lejos, no entras: hay que estar en el local.
+4. El feed muestra solo a quienes están en Bruma esta noche, salvo tú y las personas a las que ya diste like o pasaste. El interés es mutuo.
+5. **Me gusta** y **Pasar**. Si el like es mutuo, hay match.
+6. Si en el match hay una mujer, **solo ella puede enviar el primer mensaje**. El hombre ve **Esperando que ella escriba** y el campo queda bloqueado. El servidor rechaza el mensaje aunque se saltee la interfaz.
+7. Cuando ella escribe, los dos pueden chatear. En un match sin mujer (por ejemplo dos personas de género «otro»), cualquiera puede empezar.
+8. Desde el chat se puede **Bloquear** o **Reportar**.
+
+La noche cierra a las **6:00 a. m., America/Lima**. Después de esa hora el check-in deja de valer y la persona sale del feed. Un match sin ningún mensaje expira a las 24 horas. Si alguien escribió, el chat sigue.
+
+Las coordenadas del celular se usan solo para medir la distancia y no se guardan ni se muestran a nadie. Lo único visible es el local.
+
+## Tests del backend
+
+```bash
+cd backend
+npm test
+```
+
+Cubren el cierre del check-in a las 6:00 (Lima), el feed limitado al local y la regla de que la mujer escribe primero, incluida la expiración del match a las 24 horas.
