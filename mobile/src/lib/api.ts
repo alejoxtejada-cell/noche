@@ -1,6 +1,7 @@
 import type { ChatMessage, Gender, Match, Person, User, Venue } from './types'
 
-export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:4721'
+const configured = process.env.EXPO_PUBLIC_API_URL
+export const API_URL = !configured || configured === 'same' ? '' : configured.replace(/\/$/, '')
 
 export function mediaUrl(url: string): string {
   if (url.startsWith('http')) return url

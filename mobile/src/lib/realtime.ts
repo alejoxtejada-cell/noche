@@ -18,7 +18,7 @@ function fanout(event: string, payload: unknown) {
 
 export function connectSocket(token: string) {
   socket?.disconnect()
-  socket = io(API_URL, {
+  socket = io(API_URL || undefined, {
     auth: { token },
     transports: ['websocket', 'polling'],
   })
