@@ -9,7 +9,6 @@
     "dev": "tsx src/index.ts",
     "start": "tsx src/index.ts",
     "seed": "tsx src/seed.ts",
-    "portraits": "tsx src/portraits.ts",
     "test": "tsx --test test/rules.test.ts",
     "typecheck": "tsc --noEmit"
   },

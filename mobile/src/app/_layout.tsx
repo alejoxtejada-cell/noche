@@ -46,7 +46,8 @@ function Gate() {
   if (loading) {
     return (
       <View style={styles.splash}>
-        <Image source={require('../../assets/icon.png')} style={styles.markImage} accessibilityLabel="Lobo de Noche" />
+        <Image source={require('../../assets/wolf-night.jpg')} style={styles.markImage} resizeMode="cover" accessibilityLabel="Lobo de noche" />
+        <View style={styles.splashDim} />
         <Text style={styles.mark}>Noche</Text>
         <Text style={styles.city}>Lima</Text>
       </View>
@@ -75,8 +76,9 @@ const styles = StyleSheet.create({
     maxWidth: 440,
     backgroundColor: colors.ink,
   },
-  splash: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.ink, paddingHorizontal: 28 },
-  markImage: { width: 220, height: 220, borderRadius: 36, marginBottom: 16 },
+  splash: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.ink },
+  markImage: { ...StyleSheet.absoluteFill },
+  splashDim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(5,5,5,0.45)' },
   mark: { fontFamily: font.italic, color: colors.bone, fontSize: 64 },
   city: { fontFamily: font.medium, color: colors.stamp, letterSpacing: 4, textTransform: 'uppercase', marginTop: 6 },
 })

@@ -3,7 +3,6 @@ import path from 'path'
 import crypto from 'crypto'
 import { hashPassword } from './auth'
 import { openDatabase } from './db'
-import { writePortraits } from './portraits'
 import { nightExpiresAt } from './time'
 
 const PASSWORD = 'noche1234'
@@ -27,7 +26,7 @@ const USERS: DemoUser[] = [
     gender: 'mujer',
     bio: 'Barranco de noche, ceviche tarde y gente que sabe irse a tiempo.',
     interestedIn: ['hombre'],
-    photos: ['seed/lucia.png', 'seed/lucia-2.png'],
+    photos: ['seed/lucia.jpg', 'seed/lucia-2.jpg'],
     venueId: 'bruma-barranco',
   },
   {
@@ -37,7 +36,7 @@ const USERS: DemoUser[] = [
     gender: 'hombre',
     bio: 'Arquitecto. Si hay buena música me quedo. Si hay cola, me voy.',
     interestedIn: ['mujer'],
-    photos: ['seed/mateo.png', 'seed/mateo-2.png'],
+    photos: ['seed/mateo.jpg', 'seed/mateo-2.jpg'],
     venueId: 'bruma-barranco',
   },
   {
@@ -47,7 +46,7 @@ const USERS: DemoUser[] = [
     gender: 'mujer',
     bio: 'Diseño y bares chicos. Hoy salí sin plan.',
     interestedIn: ['hombre'],
-    photos: ['seed/camila.png'],
+    photos: ['seed/camila.jpg'],
     venueId: 'bruma-barranco',
   },
   {
@@ -57,7 +56,7 @@ const USERS: DemoUser[] = [
     gender: 'hombre',
     bio: 'Cocino los domingos. Entre semana, un trago y conversación corta.',
     interestedIn: ['mujer'],
-    photos: ['seed/diego.png'],
+    photos: ['seed/diego.jpg'],
     venueId: 'bruma-barranco',
   },
   {
@@ -67,7 +66,7 @@ const USERS: DemoUser[] = [
     gender: 'mujer',
     bio: 'Bailo mal y aun así salgo. Cuéntame algo que no esté en tu bio.',
     interestedIn: ['hombre'],
-    photos: ['seed/renata.png'],
+    photos: ['seed/renata.jpg'],
     venueId: 'bruma-barranco',
   },
   {
@@ -77,7 +76,7 @@ const USERS: DemoUser[] = [
     gender: 'hombre',
     bio: 'Vivo cerca. Si el local está lleno, mejor todavía.',
     interestedIn: ['mujer'],
-    photos: ['seed/alonso.png'],
+    photos: ['seed/alonso.jpg'],
     venueId: 'bruma-barranco',
   },
   {
@@ -87,7 +86,7 @@ const USERS: DemoUser[] = [
     gender: 'otro',
     bio: 'Vinilos, fotos y planes que no sean un brunch.',
     interestedIn: ['otro'],
-    photos: ['seed/sofia.png'],
+    photos: ['seed/sofia.jpg'],
     venueId: 'bruma-barranco',
   },
   {
@@ -97,7 +96,7 @@ const USERS: DemoUser[] = [
     gender: 'otro',
     bio: 'Mitad estudio, mitad pista. Hoy toca pista.',
     interestedIn: ['otro'],
-    photos: ['seed/kenji.png'],
+    photos: ['seed/kenji.jpg'],
     venueId: 'bruma-barranco',
   },
   {
@@ -107,7 +106,7 @@ const USERS: DemoUser[] = [
     gender: 'mujer',
     bio: 'Miraflores, pero solo si hay mesa.',
     interestedIn: ['hombre'],
-    photos: ['seed/andrea.png'],
+    photos: ['seed/andrea.jpg'],
     venueId: 'azotea-miraflores',
   },
   {
@@ -117,7 +116,7 @@ const USERS: DemoUser[] = [
     gender: 'hombre',
     bio: 'Una copa, cero drama.',
     interestedIn: ['mujer'],
-    photos: ['seed/luis.png'],
+    photos: ['seed/luis.jpg'],
     venueId: 'salon-280-san-isidro',
   },
 ]
@@ -125,10 +124,6 @@ const USERS: DemoUser[] = [
 function main() {
   const root = path.resolve(__dirname, '..')
   const dbPath = path.resolve(process.env.DATABASE_PATH || path.join(root, 'data', 'noche.sqlite'))
-  const uploadDir = path.resolve(process.env.UPLOAD_DIR || path.join(root, 'uploads'))
-  const seedDir = path.join(uploadDir, 'seed')
-  writePortraits(seedDir)
-
   const db = openDatabase(dbPath)
   const emails = USERS.map((user) => user.email)
   const placeholders = emails.map(() => '?').join(', ')

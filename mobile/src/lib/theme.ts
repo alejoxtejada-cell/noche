@@ -1,16 +1,16 @@
 export const colors = {
-  ink: '#110C18',
-  stage: '#07060E',
-  card: '#1C1528',
-  raised: '#281C36',
-  bone: '#F6F1FF',
-  dim: '#C8BED6',
-  mute: '#8E84A0',
-  stamp: '#E879F9',
-  clay: '#FB7185',
-  line: 'rgba(246,241,255,0.14)',
-  good: '#C4B5FD',
-  dangerBg: 'rgba(251,113,133,0.16)',
+  ink: '#0B0B0C',
+  stage: '#050505',
+  card: '#161616',
+  raised: '#1E1E1E',
+  bone: '#F4F1EA',
+  dim: '#C8C4BC',
+  mute: '#8A8680',
+  stamp: '#E7DCC8',
+  clay: '#E7DCC8',
+  line: 'rgba(244,241,234,0.14)',
+  good: '#E7DCC8',
+  dangerBg: 'rgba(231,220,200,0.14)',
 }
 
 export const font = {

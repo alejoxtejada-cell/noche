@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { Redirect, router } from 'expo-router'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import { ApiError } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { colors, font } from '../lib/theme'
-import { Button, Field, Notice, Screen, Title } from '../components/ui'
+import { Button, Field, Notice, Title } from '../components/ui'
 
 export default function Ingresar() {
   const { user, login } = useAuth()
@@ -29,8 +30,13 @@ export default function Ingresar() {
   }
 
   return (
-    <Screen scroll testID="pantalla-ingreso">
-      <Image source={require('../../assets/icon.png')} style={styles.hero} accessibilityLabel="Lobo de Noche" />
+    <View style={styles.root} testID="pantalla-ingreso">
+      <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+      <View style={styles.hero}>
+        <Image source={require('../../assets/wolf-night.jpg')} style={styles.photo} resizeMode="cover" accessibilityLabel="Lobo de noche" />
+        <View style={styles.fade} pointerEvents="none" />
+      </View>
       <Text style={styles.kicker}>Lima</Text>
       <Title italic>Noche</Title>
       <Text style={styles.slogan}>Encuentra tu lobita</Text>
@@ -73,12 +79,19 @@ export default function Ingresar() {
           </Pressable>
         </View>
       </View>
-    </Screen>
+      </ScrollView>
+      </SafeAreaView>
+    </View>
   )
 }
 
 const styles = StyleSheet.create({
-  hero: { width: '100%', height: 280, borderRadius: 28, marginBottom: 16, backgroundColor: colors.card },
+  root: { flex: 1, backgroundColor: colors.ink },
+  safe: { flex: 1 },
+  scroll: { paddingHorizontal: 20, paddingBottom: 32 },
+  hero: { height: 360, marginHorizontal: -20, marginBottom: 18 },
+  photo: { width: '100%', height: '100%' },
+  fade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 90, backgroundColor: 'rgba(11,11,12,0.78)' },
   kicker: {
     fontFamily: font.medium,
     color: colors.stamp,

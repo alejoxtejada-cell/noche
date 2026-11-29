@@ -49,10 +49,10 @@ export default function Registro() {
 
   async function ejemplo() {
     if (photos.length >= 6 || Platform.OS !== 'web') return
-    const response = await fetch(`${API_URL}/uploads/seed/ejemplo.png`)
+    const response = await fetch(`${API_URL}/uploads/seed/ejemplo.jpg`)
     const blob = await response.blob()
-    const file = new File([blob], 'ejemplo.png', { type: 'image/png' })
-    setPhotos((current) => [...current, { uri: URL.createObjectURL(file), name: 'ejemplo.png', type: 'image/png', file }])
+    const file = new File([blob], 'ejemplo.jpg', { type: 'image/jpeg' })
+    setPhotos((current) => [...current, { uri: URL.createObjectURL(file), name: 'ejemplo.jpg', type: 'image/jpeg', file }])
   }
 
   async function submit() {

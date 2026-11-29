@@ -103,6 +103,13 @@ La noche cierra a las **6:00 a. m., America/Lima**. Después de esa hora el chec
 
 Las coordenadas del celular se usan solo para medir la distancia y no se guardan ni se muestran a nadie. Lo único visible es el local.
 
+## Fotografías
+
+Licencia [Pexels](https://www.pexels.com/license/): uso libre, incluso comercial. La atribución no es obligatoria.
+
+- Lobo de noche (portada, splash e ícono): Caleb Falkenhagen, [A lone wolf in the woods at night](https://www.pexels.com/photo/a-lone-wolf-in-the-woods-at-night-27270589/).
+- Retratos de la demo, también en Pexels: 1239291, 2379004, 1130626, 1858175, 1542085, 1845534, 415829, 1043471, 1222271, 1516680 y 936119.
+
 ## Tests del backend
 
 ```bash
