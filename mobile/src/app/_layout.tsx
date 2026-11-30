@@ -46,7 +46,7 @@ function Gate() {
   if (loading) {
     return (
       <View style={styles.splash}>
-        <Image source={require('../../assets/wolf-night.jpg')} style={styles.markImage} resizeMode="cover" accessibilityLabel="Lobo de noche" />
+        <Image source={require('../../assets/wolf-poster.jpg')} style={styles.markImage} resizeMode="cover" accessibilityLabel="Lobo entre la hierba" />
         <View style={styles.splashDim} />
         <Text style={styles.mark}>Noche</Text>
         <Text style={styles.city}>Lima</Text>

@@ -1,11 +1,40 @@
-import { useState } from 'react'
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { createElement, useState } from 'react'
+import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { Redirect, router } from 'expo-router'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { ApiError } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { colors, font } from '../lib/theme'
 import { Button, Field, Notice, Title } from '../components/ui'
+
+const heroVideo = require('../../assets/wolf-hero.mp4')
+const heroPoster = require('../../assets/wolf-poster.jpg')
+
+function assetUri(asset: unknown) {
+  if (typeof asset === 'string') return asset
+  if (asset && typeof asset === 'object' && 'uri' in asset && typeof asset.uri === 'string') return asset.uri
+  return ''
+}
+
+function Hero() {
+  if (Platform.OS === 'web') {
+    return createElement('video', {
+      autoPlay: true,
+      muted: true,
+      loop: true,
+      playsInline: true,
+      poster: assetUri(heroPoster),
+      src: assetUri(heroVideo),
+      style: {
+        width: '100%',
+        height: '100%',
+        objectFit: 'cover',
+        objectPosition: 'center 46%',
+      },
+    })
+  }
+  return <Image source={heroPoster} style={styles.photo} resizeMode="cover" accessibilityLabel="Lobo entre la hierba" />
+}
 
 export default function Ingresar() {
   const { user, login } = useAuth()
@@ -34,7 +63,8 @@ export default function Ingresar() {
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
       <View style={styles.hero}>
-        <Image source={require('../../assets/wolf-night.jpg')} style={styles.photo} resizeMode="cover" accessibilityLabel="Lobo de noche" />
+        <Hero />
+        <View style={styles.dim} pointerEvents="none" />
         <View style={styles.fade} pointerEvents="none" />
       </View>
       <Text style={styles.kicker}>Lima</Text>
@@ -89,9 +119,10 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.ink },
   safe: { flex: 1 },
   scroll: { paddingHorizontal: 20, paddingBottom: 32 },
-  hero: { height: 360, marginHorizontal: -20, marginBottom: 18 },
+  hero: { height: 420, marginHorizontal: -20, marginBottom: 18, backgroundColor: '#0B0B0C' },
   photo: { width: '100%', height: '100%' },
-  fade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 90, backgroundColor: 'rgba(11,11,12,0.78)' },
+  dim: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(5,5,5,0.28)' },
+  fade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 110, backgroundColor: 'rgba(11,11,12,0.82)' },
   kicker: {
     fontFamily: font.medium,
     color: colors.stamp,
