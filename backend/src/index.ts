@@ -1,23 +1,43 @@
 import 'dotenv/config'
 import { execFileSync } from 'child_process'
+import fs from 'fs'
 import http from 'http'
 import path from 'path'
 import express from 'express'
+import { DatabaseSync } from 'node:sqlite'
 import { Server } from 'socket.io'
 import { verifyToken } from './auth'
 import { canAccessMatch, createApp } from './server'
 
-if (process.env.SEED_ON_BOOT === '1') {
+const backendRoot = path.join(__dirname, '..')
+
+function databaseIsEmpty(dbPath: string): boolean {
+  if (!fs.existsSync(dbPath)) return true
+  let db: DatabaseSync | undefined
+  try {
+    db = new DatabaseSync(dbPath)
+    const table = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'users'").get()
+    if (!table) return true
+    const count = db.prepare('SELECT COUNT(*) AS n FROM users').get() as { n: number }
+    return count.n === 0
+  } catch {
+    return true
+  } finally {
+    db?.close()
+  }
+}
+
+const dbPath = path.resolve(process.env.DATABASE_PATH || path.join(backendRoot, 'data', 'noche.sqlite'))
+if (databaseIsEmpty(dbPath)) {
   execFileSync(process.execPath, [require.resolve('tsx/cli'), 'src/seed.ts'], {
-    cwd: path.join(__dirname, '..'),
+    cwd: backendRoot,
     stdio: 'inherit',
-    env: process.env,
+    env: { ...process.env, DATABASE_PATH: dbPath },
   })
 }
 
 const port = Number(process.env.PORT || 4721)
-const dbPath = path.resolve(process.env.DATABASE_PATH || path.join(__dirname, '..', 'data', 'noche.sqlite'))
-const uploadDir = path.resolve(process.env.UPLOAD_DIR || path.join(__dirname, '..', 'uploads'))
+const uploadDir = path.resolve(process.env.UPLOAD_DIR || path.join(backendRoot, 'uploads'))
 
 let io: Server | undefined
 
@@ -58,7 +78,12 @@ io.on('connection', (socket) => {
   })
 })
 
-const webDir = process.env.WEB_DIR ? path.resolve(process.env.WEB_DIR) : ''
+const bundledWeb = path.join(backendRoot, '..', 'mobile', 'dist')
+const webDir = process.env.WEB_DIR
+  ? path.resolve(process.env.WEB_DIR)
+  : fs.existsSync(path.join(bundledWeb, 'index.html'))
+    ? bundledWeb
+    : ''
 if (webDir) {
   ctx.app.use(express.static(webDir))
   ctx.app.get('*', (req, res, next) => {

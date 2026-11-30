@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: noche
+    runtime: node
+    plan: free
+    region: oregon
+    branch: main
+    buildCommand: npm install --include=dev --prefix backend && npm install --prefix mobile && npm run build --prefix mobile
+    startCommand: npm start --prefix backend
+    healthCheckPath: /api/salud
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22.14.0"
+      - key: JWT_SECRET
+        generateValue: true

@@ -31,7 +31,8 @@
     "start": "expo start --port 4723",
     "android": "expo start --android --port 4723",
     "ios": "expo start --ios --port 4723",
-    "web": "expo start --web --port 4723"
+    "web": "expo start --web --port 4723",
+    "build": "expo export --platform web"
   },
   "private": true
 }
