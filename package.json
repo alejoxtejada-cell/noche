@@ -1,0 +1,7 @@
+{
+  "name": "noche",
+  "private": true,
+  "engines": {
+    "node": "22.14.0"
+  }
+}
