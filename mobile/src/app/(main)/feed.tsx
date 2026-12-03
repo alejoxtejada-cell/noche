@@ -1,17 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Image, PanResponder, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Image, PanResponder, Platform, Pressable, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { router, useFocusEffect } from 'expo-router'
-import { ApiError, api, mediaUrl } from '../../lib/api'
+import { Button, Notice, Screen, Spinner, Text } from '../../components/ui'
+import { useI18n } from '../../i18n'
+import { translateApiError } from '../../i18n/errors'
+import { api, mediaUrl } from '../../lib/api'
 import { useAuth } from '../../lib/auth'
 import { cierreEn, pistaMatch } from '../../lib/format'
-import { colors, font } from '../../lib/theme'
+import { colors, font, glassSurface } from '../../lib/theme'
 import { buscaLabel, lemas, type Match, type Person } from '../../lib/types'
-import { Button, Notice, Screen, Spinner } from '../../components/ui'
 
 export default function Feed() {
   const insets = useSafeAreaInsets()
   const { token, user } = useAuth()
+  const { t } = useI18n()
   const [people, setPeople] = useState<Person[]>([])
   const [localName, setLocalName] = useState('')
   const [expira, setExpira] = useState<string | null>(null)
@@ -37,11 +40,11 @@ export default function Feed() {
       setIndex(0)
       setPhoto(0)
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'No pudimos cargar la noche')
+      setError(translateApiError(err, t, 'feed.fail'))
     } finally {
       setLoading(false)
     }
-  }, [token])
+  }, [token, t])
 
   useFocusEffect(
     useCallback(() => {
@@ -85,7 +88,7 @@ export default function Feed() {
       setPhoto(0)
       if (result.match) setMatch(result.match)
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'No pudimos guardar tu decisión')
+      setError(translateApiError(err, t, 'feed.decisionFail'))
     } finally {
       setBusy(false)
     }
@@ -95,18 +98,25 @@ export default function Feed() {
     return (
       <Screen testID="pantalla-feed">
         <View style={styles.empty}>
-          <Text style={styles.emptyTitle}>{lemas(user?.interestedIn ?? null).join('. ')}.</Text>
-          <Text style={styles.emptyBody}>Elige el local de esta noche. Sin check-in no ves lobitos ni lobitas.</Text>
-          <Button label="Elegir un lugar" onPress={() => router.push('/(main)/lugares')} testID="feed-elegir" />
+          <Text style={styles.emptyTitle}>{lemas(user?.interestedIn ?? null, t).join('. ')}.</Text>
+          <Text style={styles.emptyBody}>{t('feed.needCheckin')}</Text>
+          <Button label={t('feed.choose')} onPress={() => router.push('/(main)/lugares')} testID="feed-elegir" />
         </View>
       </Screen>
     )
   }
 
-  if (loading) return <Spinner label="Buscando lobitos y lobitas…" />
+  if (loading) return <Spinner label={t('feed.loading')} />
 
   const person = people[index]
   const shot = person?.photos[photo]
+  const slogans = lemas(user.interestedIn, t)
+  const emptyTitle =
+    slogans.length === 1 && user.interestedIn.includes('mujer')
+      ? t('feed.emptyLobitas')
+      : slogans.length === 1
+        ? t('feed.emptyLobitos')
+        : t('feed.emptyBoth')
 
   return (
     <View style={styles.root} testID="pantalla-feed" {...pan.panHandlers}>
@@ -115,12 +125,12 @@ export default function Feed() {
       ) : (
         <View style={[StyleSheet.absoluteFill, styles.fallback]} />
       )}
-      <View style={[styles.top, { paddingTop: insets.top + 8 }]}>
+      <View style={[styles.top, { paddingTop: insets.top + 10 }]}>
         <Text style={styles.place} numberOfLines={1}>
           {localName}
         </Text>
-        <Text style={styles.meta}>{expira ? cierreEn(expira) : 'Hasta las 6:00 a. m.'}</Text>
-        <Text style={styles.lema}>{lemas(user.interestedIn).join(' · ')}</Text>
+        <Text style={styles.meta}>{expira ? cierreEn(expira, t) : t('feed.until6')}</Text>
+        <Text style={styles.lema}>{slogans.join(' · ')}</Text>
       </View>
       {error ? (
         <View style={styles.errorBox}>
@@ -129,15 +139,9 @@ export default function Feed() {
       ) : null}
       {!person ? (
         <View style={styles.emptyOver}>
-          <Text style={styles.emptyTitle}>
-            {lemas(user.interestedIn).length === 1 && user.interestedIn.includes('mujer')
-              ? 'No hay más lobitas en este local por ahora.'
-              : lemas(user.interestedIn).length === 1
-                ? 'No hay más lobitos en este local por ahora.'
-                : 'No hay más lobitos ni lobitas en este local por ahora.'}
-          </Text>
-          <Text style={styles.emptyBody}>Quédate: la noche es larga. O pasa a otro lugar.</Text>
-          <Button label="Ver locales" kind="bone" onPress={() => router.push('/(main)/lugares')} />
+          <Text style={styles.emptyTitle}>{emptyTitle}</Text>
+          <Text style={styles.emptyBody}>{t('feed.stay')}</Text>
+          <Button label={t('feed.venues')} kind="bone" onPress={() => router.push('/(main)/lugares')} />
         </View>
       ) : (
         <>
@@ -148,50 +152,53 @@ export default function Feed() {
           />
           <View style={styles.bottom}>
             <Text style={styles.count}>
-              {index + 1} de {people.length}
-              {person.photos.length > 1 ? ` · foto ${photo + 1}/${person.photos.length}` : ''}
+              {t('feed.count', { n: index + 1, total: people.length })}
+              {person.photos.length > 1 ? ` · ${t('feed.photo', { n: photo + 1, total: person.photos.length })}` : ''}
             </Text>
             <Text style={styles.name} testID="feed-name">
               {person.name}, {person.age}
             </Text>
+            <View style={styles.nameRule} />
             <Text style={styles.bio}>{person.bio}</Text>
             <View style={styles.pills}>
-              <Text style={styles.pill}>{person.verificado ? 'Ubicación verificada' : 'Sin verificar'}</Text>
-              <Text style={styles.pill}>Busca {buscaLabel(person.interestedIn)}</Text>
+              <Text style={[styles.pill, person.verificado ? styles.pillGold : styles.pillWhite]}>
+                {person.verificado ? t('feed.verified') : t('feed.unverified')}
+              </Text>
+              <Text style={[styles.pill, styles.pillWhite]}>{t('feed.looking', { who: buscaLabel(person.interestedIn, t) })}</Text>
             </View>
             <Text style={styles.hint}>
-              {person.gender === 'mujer'
-                ? 'Desliza hacia arriba para ver a otra lobita'
-                : person.gender === 'hombre'
-                  ? 'Desliza hacia arriba para ver a otro lobito'
-                  : 'Desliza hacia arriba para ver a alguien más'}
+              {person.gender === 'mujer' ? t('feed.swipeLobita') : person.gender === 'hombre' ? t('feed.swipeLobito') : t('feed.swipeOther')}
             </Text>
             <View style={styles.actions}>
-              <Button label="Pasar" kind="ghost" onPress={() => decidir('pass')} disabled={busy} testID="feed-pass" style={styles.action} />
-              <Button label="Me gusta" kind="clay" onPress={() => decidir('like')} disabled={busy} testID="feed-like" style={styles.action} />
+              <Button label={t('feed.pass')} kind="ghost" onPress={() => decidir('pass')} disabled={busy} testID="feed-pass" style={styles.action} />
+              <Button label={t('feed.like')} kind="clay" onPress={() => decidir('like')} disabled={busy} testID="feed-like" style={styles.action} />
             </View>
           </View>
         </>
       )}
       {match ? (
         <View style={styles.match} testID="pantalla-match">
-          <Text style={styles.matchKicker}>Esta noche</Text>
+          <Text style={styles.matchKicker}>{t('feed.matchKicker')}</Text>
           <Text style={styles.matchTitle} testID="match-title">
-            Hicieron match
+            {t('feed.matchTitle')}
           </Text>
+          <View style={styles.nameRule} />
           <Text style={styles.matchName}>{match.otraPersona.name}</Text>
           <Text style={styles.matchHint}>
-            {pistaMatch({
-              esperandoElla: match.esperandoElla,
-              puedesEscribir: match.puedesEscribir,
-              tieneMensajes: false,
-              soyMujer: user.gender === 'mujer',
-              otraGenero: match.otraPersona.gender,
-            })}
+            {pistaMatch(
+              {
+                esperandoElla: match.esperandoElla,
+                puedesEscribir: match.puedesEscribir,
+                tieneMensajes: false,
+                soyMujer: user.gender === 'mujer',
+                otraGenero: match.otraPersona.gender,
+              },
+              t,
+            )}
           </Text>
-          <Button label="Ir al chat" onPress={() => router.push(`/chat/${match.id}`)} testID="match-chat" />
+          <Button label={t('feed.openChat')} onPress={() => router.push(`/chat/${match.id}`)} testID="match-chat" />
           <View style={{ height: 10 }} />
-          <Button label="Seguir viendo" kind="ghost" onPress={() => setMatch(null)} testID="match-seguir" />
+          <Button label={t('feed.keepLooking')} kind="ghost" onPress={() => setMatch(null)} testID="match-seguir" />
         </View>
       ) : null}
     </View>
@@ -200,53 +207,55 @@ export default function Feed() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.ink },
-  fallback: { backgroundColor: colors.card },
-  top: { paddingHorizontal: 18, paddingBottom: 8 },
-  place: { fontFamily: font.semibold, color: colors.bone, fontSize: 16 },
-  meta: { fontFamily: font.text, color: colors.stamp, marginTop: 2 },
-  lema: { fontFamily: font.medium, color: colors.bone, marginTop: 4, fontSize: 13 },
+  fallback: { backgroundColor: colors.ink },
+  top: { paddingHorizontal: 20, paddingBottom: 8 },
+  place: { fontFamily: font.semibold, color: colors.white, fontSize: 15, letterSpacing: 0.3 },
+  meta: { fontFamily: font.medium, color: colors.gold, marginTop: 2, fontSize: 13 },
+  lema: { fontFamily: font.italic, color: colors.white, marginTop: 4, fontSize: 16 },
   errorBox: { marginHorizontal: 18, marginTop: 8 },
   bottom: {
     marginTop: 'auto',
     padding: 18,
-    paddingBottom: 14,
+    paddingBottom: 16,
     gap: 8,
-    backgroundColor: 'rgba(14,13,12,0.92)',
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    ...glassSurface({ borderRadius: 0 }),
+    borderLeftWidth: 0,
+    borderRightWidth: 0,
+    borderBottomWidth: 0,
   },
-  count: { fontFamily: font.medium, color: colors.bone, fontSize: 12, letterSpacing: 0.6 },
-  name: { fontFamily: font.display, color: colors.bone, fontSize: 40, lineHeight: 44 },
-  bio: { fontFamily: font.text, color: colors.bone, fontSize: 16, lineHeight: 22 },
+  count: { fontFamily: font.medium, color: colors.gold, fontSize: 11, letterSpacing: 1.4, textTransform: 'uppercase' },
+  name: { fontFamily: font.display, color: colors.white, fontSize: 44, lineHeight: 46 },
+  nameRule: { width: 48, height: 1, backgroundColor: colors.gold },
+  bio: { fontFamily: font.text, color: colors.white, fontSize: 16, lineHeight: 22 },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   pill: {
     fontFamily: font.medium,
-    color: colors.ink,
-    backgroundColor: colors.bone,
-    borderRadius: 999,
+    borderRadius: 2,
     overflow: 'hidden',
     paddingHorizontal: 10,
     paddingVertical: 5,
     fontSize: 12,
   },
-  hint: { fontFamily: font.text, color: 'rgba(244,239,230,0.8)', fontSize: 13 },
+  pillGold: { color: colors.ink, backgroundColor: colors.gold },
+  pillWhite: { color: colors.ink, backgroundColor: colors.white },
+  hint: { fontFamily: font.text, color: 'rgba(255,255,255,0.78)', fontSize: 13 },
   actions: { flexDirection: 'row', gap: 10, marginTop: 6 },
   action: { flex: 1 },
-  leftZone: { position: 'absolute', left: 0, top: 90, bottom: 230, width: '35%' },
-  rightZone: { position: 'absolute', right: 0, top: 90, bottom: 230, width: '35%' },
-  empty: { flex: 1, justifyContent: 'center', gap: 12 },
-  emptyOver: { flex: 1, justifyContent: 'center', padding: 24, gap: 12 },
-  emptyTitle: { fontFamily: font.display, color: colors.bone, fontSize: 36, lineHeight: 40 },
+  leftZone: { position: 'absolute', left: 0, top: 90, bottom: 280, width: '35%' },
+  rightZone: { position: 'absolute', right: 0, top: 90, bottom: 280, width: '35%' },
+  empty: { flex: 1, justifyContent: 'center', gap: 14 },
+  emptyOver: { flex: 1, justifyContent: 'center', padding: 24, gap: 14 },
+  emptyTitle: { fontFamily: font.display, color: colors.white, fontSize: 36, lineHeight: 40 },
   emptyBody: { fontFamily: font.text, color: colors.dim, fontSize: 16, lineHeight: 22 },
   match: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(8,7,6,0.92)',
+    backgroundColor: 'rgba(0,0,0,0.94)',
     justifyContent: 'center',
-    padding: 24,
-    gap: 8,
+    padding: 28,
+    gap: 10,
   },
-  matchKicker: { fontFamily: font.medium, color: colors.stamp, letterSpacing: 2, textTransform: 'uppercase' },
-  matchTitle: { fontFamily: font.italic, color: colors.bone, fontSize: 52, lineHeight: 56 },
-  matchName: { fontFamily: font.display, color: colors.bone, fontSize: 28 },
+  matchKicker: { fontFamily: font.medium, color: colors.gold, letterSpacing: 3, textTransform: 'uppercase', fontSize: 12 },
+  matchTitle: { fontFamily: font.italic, color: colors.white, fontSize: 52, lineHeight: 56 },
+  matchName: { fontFamily: font.display, color: colors.white, fontSize: 28 },
   matchHint: { fontFamily: font.text, color: colors.dim, fontSize: 16, marginBottom: 12 },
 })

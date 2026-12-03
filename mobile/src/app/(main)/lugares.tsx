@@ -1,13 +1,15 @@
 import { useCallback, useState } from 'react'
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Modal, Platform, Pressable, StyleSheet, View } from 'react-native'
 import { router, useFocusEffect } from 'expo-router'
 import * as Location from 'expo-location'
+import { Button, Chip, Notice, Screen, Spinner, Text, Title } from '../../components/ui'
+import { useI18n } from '../../i18n'
+import { translateApiError, translateEtiqueta } from '../../i18n/errors'
 import { ApiError, api } from '../../lib/api'
 import { useAuth } from '../../lib/auth'
 import { cierreEn } from '../../lib/format'
-import { colors, font } from '../../lib/theme'
+import { colors, font, glassSurface } from '../../lib/theme'
 import type { Venue } from '../../lib/types'
-import { Button, Chip, Notice, Screen, Spinner, Title } from '../../components/ui'
 
 const ORDER = [
   'Barranco',
@@ -43,8 +45,8 @@ type Fase = 'elegir' | 'pidiendo' | 'denegado' | 'lejos'
 
 export default function Lugares() {
   const { token, user, reload } = useAuth()
+  const { t } = useI18n()
   const [locales, setLocales] = useState<Venue[]>([])
-  const [aviso, setAviso] = useState('')
   const [district, setDistrict] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
@@ -56,14 +58,13 @@ export default function Lugares() {
     try {
       const data = await api.locales()
       setLocales(data.locales)
-      setAviso(data.aviso)
       setError('')
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'No pudimos cargar los locales')
+      setError(translateApiError(err, t, 'venues.fail'))
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [t])
 
   useFocusEffect(
     useCallback(() => {
@@ -112,37 +113,40 @@ export default function Lugares() {
     } catch (err) {
       if (err instanceof ApiError && err.code === 'LEJOS') {
         setFase('lejos')
-        setLejos(err.message)
+        setLejos(translateApiError(err, t, 'venues.checkinFail'))
         return
       }
       setFase('elegir')
-      setError(err instanceof ApiError ? err.message : 'No pudimos hacer check-in')
+      setError(translateApiError(err, t, 'venues.checkinFail'))
     }
   }
 
-  if (loading) return <Spinner label="Cargando locales…" />
+  if (loading) return <Spinner label={t('venues.loading')} />
+
+  const mapLocked = Platform.OS === 'web' ? { dir: 'ltr' as const } : {}
 
   return (
     <Screen scroll testID="pantalla-lugares">
-      <Text style={styles.kicker}>Check-in</Text>
-      <Title>¿Dónde estás esta noche?</Title>
-      <Text style={styles.lead}>
-        El feed solo muestra a los lobitos y las lobitas con check-in en el mismo local. La noche cierra a las 6:00 a. m.
-      </Text>
+      <Text style={styles.kicker}>{t('venues.kicker')}</Text>
+      <Title>{t('venues.title')}</Title>
+      <Text style={styles.lead}>{t('venues.lead')}</Text>
       {user?.checkin ? (
         <View style={styles.current}>
           <Text style={styles.currentName}>{user.checkin.venueName}</Text>
           <Text style={styles.currentMeta}>
-            {user.checkin.etiqueta} · {cierreEn(user.checkin.expira)}
+            {translateEtiqueta(user.checkin.etiqueta, t)} · {cierreEn(user.checkin.expira, t)}
           </Text>
         </View>
       ) : null}
-      <Text style={styles.aviso}>{aviso}</Text>
+      <Text style={styles.aviso}>{t('venues.disclaimer')}</Text>
       <Text style={styles.mapCaption}>
-        Mapa referencial · no usa tu ubicación{district ? ` · ${district}` : ''}
+        {district ? t('venues.mapWithDistrict', { district }) : t('venues.mapCaption')}
       </Text>
-      <View style={styles.map} testID="mapa-referencial">
-        <View style={styles.ocean} />
+      <View style={styles.map} testID="mapa-referencial" {...mapLocked}>
+        <View style={styles.coast} />
+        {[25, 50, 75].map((top) => (
+          <View key={top} style={[styles.gridH, { top: `${top}%` }]} />
+        ))}
         {districts.map((name) => {
           const pin = PINS[name]
           if (!pin) return null
@@ -160,7 +164,7 @@ export default function Lugares() {
         })}
       </View>
       <View style={styles.filters}>
-        <Chip label="Todos" selected={!district} onPress={() => setDistrict(null)} testID="distrito-todos" />
+        <Chip label={t('venues.all')} selected={!district} onPress={() => setDistrict(null)} testID="distrito-todos" />
         {districts.map((name) => (
           <Chip key={name} label={name} selected={district === name} onPress={() => setDistrict(name)} />
         ))}
@@ -172,14 +176,14 @@ export default function Lugares() {
         return (
           <View key={item.id} style={styles.card} testID={`venue-${item.id}`}>
             <View style={styles.badgeRow}>
-              <Text style={styles.badge}>Ejemplo</Text>
+              <Text style={styles.badge}>{t('venues.example')}</Text>
               <Text style={styles.district}>{item.district}</Text>
             </View>
             <Text style={styles.venue}>{item.name}</Text>
             <Text style={styles.blurb}>{item.blurb}</Text>
             <Text style={styles.address}>{item.address}</Text>
             <Button
-              label={here ? 'Volver a la noche' : 'Estoy aquí'}
+              label={here ? t('venues.backToNight') : t('venues.here')}
               kind={here ? 'bone' : 'primary'}
               onPress={() => {
                 if (here) router.push('/(main)/feed')
@@ -195,22 +199,18 @@ export default function Lugares() {
         )
       })}
 
-      <Modal visible={!!venue} transparent animationType="slide" onRequestClose={() => setVenue(null)}>
+      <Modal visible={!!venue} transparent animationType="fade" onRequestClose={() => setVenue(null)}>
         <View style={styles.backdrop}>
           <View style={styles.sheet}>
-            <Text style={styles.sheetKicker}>Local ficticio</Text>
+            <Text style={styles.sheetKicker}>{t('venues.sheetKicker')}</Text>
             <Text style={styles.sheetTitle}>{venue?.name}</Text>
-            <Text style={styles.lead}>
-              La ubicación se pide solo ahora, en primer plano, para comprobar que estás a menos de 150 m. Nadie ve tus
-              coordenadas.
-            </Text>
-            {fase === 'denegado' ? (
-              <Notice>Permiso denegado. Puedes entrar igual, marcado como sin verificar.</Notice>
-            ) : null}
+            <View style={styles.sheetRule} />
+            <Text style={styles.lead}>{t('venues.sheetBody')}</Text>
+            {fase === 'denegado' ? <Notice>{t('venues.denied')}</Notice> : null}
             {fase === 'lejos' ? <Notice tone="bad">{lejos}</Notice> : null}
             <View style={{ height: 14 }} />
             <Button
-              label={fase === 'pidiendo' ? 'Confirmando…' : 'Verificar ubicación'}
+              label={fase === 'pidiendo' ? t('venues.confirming') : t('venues.verify')}
               onPress={verificar}
               disabled={fase === 'pidiendo'}
               testID="checkin-verify"
@@ -218,11 +218,11 @@ export default function Lugares() {
             {fase === 'denegado' ? (
               <>
                 <View style={{ height: 10 }} />
-                <Button label="Continuar sin verificar" kind="ghost" onPress={manual} testID="checkin-manual" />
+                <Button label={t('venues.manual')} kind="ghost" onPress={manual} testID="checkin-manual" />
               </>
             ) : null}
             <Pressable onPress={() => setVenue(null)} style={styles.cancel}>
-              <Text style={styles.cancelText}>Cancelar</Text>
+              <Text style={styles.cancelText}>{t('common.cancel')}</Text>
             </Pressable>
           </View>
         </View>
@@ -232,62 +232,59 @@ export default function Lugares() {
 }
 
 const styles = StyleSheet.create({
-  kicker: { fontFamily: font.medium, color: colors.stamp, letterSpacing: 2, textTransform: 'uppercase', fontSize: 12 },
-  lead: { fontFamily: font.text, color: colors.dim, fontSize: 16, lineHeight: 22, marginTop: 8 },
-  aviso: { fontFamily: font.text, color: colors.mute, marginTop: 12, fontSize: 13, lineHeight: 18 },
-  current: { marginTop: 16, padding: 14, borderRadius: 16, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line },
-  currentName: { fontFamily: font.semibold, color: colors.bone, fontSize: 16 },
-  currentMeta: { fontFamily: font.text, color: colors.stamp, marginTop: 4 },
-  mapCaption: { fontFamily: font.text, color: colors.mute, marginTop: 16, fontSize: 13 },
+  kicker: { fontFamily: font.medium, color: colors.gold, letterSpacing: 2.4, textTransform: 'uppercase', fontSize: 11, marginBottom: 6 },
+  lead: { fontFamily: font.text, color: colors.dim, fontSize: 16, lineHeight: 23, marginTop: 8 },
+  aviso: { fontFamily: font.text, color: colors.mute, marginTop: 14, fontSize: 13, lineHeight: 18 },
+  current: { ...glassSurface({ borderRadius: 2 }), marginTop: 16, padding: 14 },
+  currentName: { fontFamily: font.display, color: colors.white, fontSize: 22 },
+  currentMeta: { fontFamily: font.text, color: colors.gold, marginTop: 4 },
+  mapCaption: { fontFamily: font.text, color: colors.mute, marginTop: 18, fontSize: 13 },
   map: {
     marginTop: 8,
-    height: 168,
-    borderRadius: 20,
-    backgroundColor: '#141A22',
+    height: 176,
+    borderRadius: 2,
+    backgroundColor: '#070707',
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: colors.line,
   },
-  ocean: { position: 'absolute', left: 0, top: 0, bottom: 0, width: '16%', backgroundColor: '#0C2430' },
+  coast: { position: 'absolute', left: 0, top: 0, bottom: 0, width: '14%', borderRightWidth: 1, borderRightColor: colors.line },
+  gridH: { position: 'absolute', left: 0, right: 0, height: 1, backgroundColor: 'rgba(201,165,76,0.12)' },
   dotHit: { position: 'absolute', width: 28, height: 28, marginLeft: -14, marginTop: -14, alignItems: 'center', justifyContent: 'center' },
-  dot: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.bone, borderWidth: 2, borderColor: colors.ink },
-  dotOn: { backgroundColor: colors.stamp, width: 16, height: 16, borderRadius: 8 },
+  dot: { width: 8, height: 8, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.gold },
+  dotOn: { backgroundColor: colors.gold, width: 12, height: 12, borderColor: colors.white },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 },
-  card: {
-    marginTop: 12,
-    backgroundColor: colors.card,
-    borderRadius: 20,
-    padding: 16,
-    gap: 8,
-    borderWidth: 1,
-    borderColor: colors.line,
-  },
+  card: { ...glassSurface({ borderRadius: 2 }), marginTop: 12, padding: 16, gap: 8 },
   badgeRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   badge: {
     fontFamily: font.semibold,
     color: colors.ink,
-    backgroundColor: colors.stamp,
+    backgroundColor: colors.gold,
     overflow: 'hidden',
-    borderRadius: 999,
+    borderRadius: 2,
     paddingHorizontal: 8,
     paddingVertical: 3,
-    fontSize: 11,
+    fontSize: 10,
+    letterSpacing: 1,
+    textTransform: 'uppercase',
   },
-  district: { fontFamily: font.medium, color: colors.mute, fontSize: 12 },
-  venue: { fontFamily: font.display, color: colors.bone, fontSize: 26, lineHeight: 30 },
-  blurb: { fontFamily: font.text, color: colors.dim, fontSize: 15 },
+  district: { fontFamily: font.medium, color: colors.mute, fontSize: 12, letterSpacing: 0.4 },
+  venue: { fontFamily: font.display, color: colors.white, fontSize: 28, lineHeight: 32 },
+  blurb: { fontFamily: font.text, color: colors.dim, fontSize: 15, lineHeight: 21 },
   address: { fontFamily: font.text, color: colors.mute, fontSize: 13 },
-  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.62)' },
+  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.72)' },
   sheet: {
-    backgroundColor: colors.card,
+    ...glassSurface({ borderRadius: 0 }),
+    backgroundColor: '#0A0A0A',
     padding: 22,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    paddingBottom: 24,
-    maxHeight: '88%',
+    paddingBottom: 28,
+    borderLeftWidth: 0,
+    borderRightWidth: 0,
+    borderBottomWidth: 0,
   },
-  sheetKicker: { fontFamily: font.medium, color: colors.stamp, letterSpacing: 1.4, textTransform: 'uppercase', fontSize: 12 },
-  sheetTitle: { fontFamily: font.display, color: colors.bone, fontSize: 28, lineHeight: 32, marginTop: 6 },
+  sheetKicker: { fontFamily: font.medium, color: colors.gold, letterSpacing: 1.8, textTransform: 'uppercase', fontSize: 11 },
+  sheetTitle: { fontFamily: font.display, color: colors.white, fontSize: 30, lineHeight: 34, marginTop: 8 },
+  sheetRule: { width: 48, height: 1, backgroundColor: colors.gold, marginTop: 10 },
   cancel: { alignItems: 'center', paddingTop: 16 },
   cancelText: { fontFamily: font.medium, color: colors.mute },
 })

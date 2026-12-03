@@ -1,16 +1,20 @@
 import { useState } from 'react'
-import { Image, StyleSheet, Text, View } from 'react-native'
+import { Image, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
 import * as ImagePicker from 'expo-image-picker'
-import { ApiError, api, mediaUrl } from '../../lib/api'
+import { LanguageOptions } from '../../components/LanguageOptions'
+import { Button, Chip, Field, Notice, Screen, Text, Title } from '../../components/ui'
+import { useI18n } from '../../i18n'
+import { translateApiError, translateEtiqueta } from '../../i18n/errors'
+import { api, mediaUrl } from '../../lib/api'
 import { useAuth } from '../../lib/auth'
 import { cierreEn } from '../../lib/format'
-import { colors, font } from '../../lib/theme'
-import { GENDERS, GENDER_LABEL, buscaLabel, type Gender } from '../../lib/types'
-import { Button, Chip, Field, Notice, Screen, Title } from '../../components/ui'
+import { colors, font, glassSurface } from '../../lib/theme'
+import { GENDERS, buscaLabel, genderLabel, type Gender } from '../../lib/types'
 
 export default function Perfil() {
-  const { token, user, logout, reload, setUser } = useAuth()
+  const { token, user, logout, setUser } = useAuth()
+  const { t, locale, commit } = useI18n()
   const [editing, setEditing] = useState(false)
   const [name, setName] = useState(user?.name ?? '')
   const [bio, setBio] = useState(user?.bio ?? '')
@@ -25,11 +29,11 @@ export default function Perfil() {
   async function save() {
     const parsed = Number(age)
     if (!Number.isInteger(parsed) || parsed < 18) {
-      setError('Tienes que tener 18 años o más')
+      setError(t('errors.EDAD'))
       return
     }
     if (interests.length === 0) {
-      setError('Elige a quién te interesa conocer')
+      setError(t('errors.INTERES'))
       return
     }
     setBusy(true)
@@ -39,7 +43,7 @@ export default function Perfil() {
       setUser(res.usuario)
       setEditing(false)
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'No pudimos guardar')
+      setError(translateApiError(err, t, 'profile.failSave'))
     } finally {
       setBusy(false)
     }
@@ -63,7 +67,7 @@ export default function Perfil() {
       const res = await api.foto(token!, form)
       setUser(res.usuario)
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'No pudimos subir la foto')
+      setError(translateApiError(err, t, 'profile.failPhoto'))
     }
   }
 
@@ -72,7 +76,7 @@ export default function Perfil() {
       const res = await api.borrarFoto(token!, id)
       setUser(res.usuario)
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'No pudimos borrar la foto')
+      setError(translateApiError(err, t, 'profile.failDelete'))
     }
   }
 
@@ -82,7 +86,7 @@ export default function Perfil() {
       setUser(res.usuario)
       router.push('/(main)/lugares')
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'No pudimos salir del local')
+      setError(translateApiError(err, t, 'profile.failLeave'))
     }
   }
 
@@ -90,7 +94,7 @@ export default function Perfil() {
     <Screen scroll testID="pantalla-perfil">
       <Title>{user.name}</Title>
       <Text style={styles.meta}>
-        {user.age} años · {GENDER_LABEL[user.gender]} · Busca {buscaLabel(user.interestedIn)}
+        {t('profile.years', { age: user.age })} · {genderLabel(user.gender, t)} · {t('feed.looking', { who: buscaLabel(user.interestedIn, t) })}
       </Text>
       {!editing ? <Text style={styles.bio}>{user.bio}</Text> : null}
       <View style={styles.photos}>
@@ -98,44 +102,44 @@ export default function Perfil() {
           <View key={photo.id}>
             <Image source={{ uri: mediaUrl(photo.url) }} style={styles.thumb} />
             <Text style={styles.remove} onPress={() => removePhoto(photo.id)}>
-              Quitar
+              {t('common.remove')}
             </Text>
           </View>
         ))}
       </View>
-      <Button label="Agregar foto" kind="ghost" onPress={addPhoto} testID="perfil-foto" />
-      {user.photos.length === 0 ? <Notice>Sin fotos no apareces en el feed.</Notice> : null}
+      <Button label={t('profile.addPhoto')} kind="ghost" onPress={addPhoto} testID="perfil-foto" />
+      {user.photos.length === 0 ? <Notice>{t('profile.noPhotos')}</Notice> : null}
       <View style={styles.card}>
-        <Text style={styles.cardLabel}>Esta noche</Text>
+        <Text style={styles.cardLabel}>{t('profile.tonight')}</Text>
         {user.checkin ? (
           <>
             <Text style={styles.cardTitle}>{user.checkin.venueName}</Text>
             <Text style={styles.cardMeta}>
-              {user.checkin.etiqueta} · {cierreEn(user.checkin.expira)}
+              {translateEtiqueta(user.checkin.etiqueta, t)} · {cierreEn(user.checkin.expira, t)}
             </Text>
             <View style={{ height: 10 }} />
-            <Button label="Salir del lugar" kind="ghost" onPress={salir} testID="salir-lugar" />
+            <Button label={t('profile.leave')} kind="ghost" onPress={salir} testID="salir-lugar" />
           </>
         ) : (
-          <Text style={styles.cardMeta}>No estás en un local. La noche cierra a las 6:00 a. m.</Text>
+          <Text style={styles.cardMeta}>{t('profile.notInside')}</Text>
         )}
       </View>
       {editing ? (
         <View>
-          <Field label="Nombre" value={name} onChangeText={setName} />
-          <Field label="Edad" value={age} onChangeText={setAge} keyboardType="number-pad" />
-          <Text style={styles.group}>Género</Text>
+          <Field label={t('profile.name')} value={name} onChangeText={setName} />
+          <Field label={t('profile.age')} value={age} onChangeText={setAge} keyboardType="number-pad" />
+          <Text style={styles.group}>{t('profile.gender')}</Text>
           <View style={styles.row}>
             {GENDERS.map((item) => (
-              <Chip key={item} label={GENDER_LABEL[item]} selected={gender === item} onPress={() => setGender(item)} />
+              <Chip key={item} label={genderLabel(item, t)} selected={gender === item} onPress={() => setGender(item)} />
             ))}
           </View>
-          <Text style={styles.group}>Me interesan</Text>
+          <Text style={styles.group}>{t('profile.interests')}</Text>
           <View style={styles.row}>
             {GENDERS.map((item) => (
               <Chip
                 key={item}
-                label={GENDER_LABEL[item]}
+                label={genderLabel(item, t)}
                 selected={interests.includes(item)}
                 onPress={() =>
                   setInterests((current) => (current.includes(item) ? current.filter((value) => value !== item) : [...current, item]))
@@ -143,15 +147,15 @@ export default function Perfil() {
               />
             ))}
           </View>
-          <Field label="Bio" value={bio} onChangeText={setBio} multiline style={{ minHeight: 88, textAlignVertical: 'top' }} />
+          <Field label={t('profile.bio')} value={bio} onChangeText={setBio} multiline style={{ minHeight: 88, textAlignVertical: 'top' }} />
           {error ? <Notice tone="bad">{error}</Notice> : null}
           <View style={{ height: 12 }} />
-          <Button label={busy ? 'Guardando…' : 'Guardar'} onPress={save} disabled={busy} />
+          <Button label={busy ? t('profile.saving') : t('profile.save')} onPress={save} disabled={busy} />
         </View>
       ) : (
         <View style={{ marginTop: 12 }}>
           <Button
-            label="Editar perfil"
+            label={t('profile.edit')}
             kind="ghost"
             onPress={() => {
               setName(user.name)
@@ -165,10 +169,12 @@ export default function Perfil() {
           />
         </View>
       )}
+      <Text style={styles.group}>{t('lang.section')}</Text>
+      <LanguageOptions selected={locale} onSelect={(next) => void commit(next)} />
       {!editing && error ? <Notice tone="bad">{error}</Notice> : null}
-      <View style={{ height: 12 }} />
+      <View style={{ height: 16 }} />
       <Button
-        label="Cerrar sesión"
+        label={t('profile.logout')}
         kind="ghost"
         onPress={async () => {
           await logout()
@@ -181,15 +187,23 @@ export default function Perfil() {
 }
 
 const styles = StyleSheet.create({
-  meta: { fontFamily: font.medium, color: colors.stamp, marginTop: 6 },
-  bio: { fontFamily: font.text, color: colors.bone, fontSize: 17, lineHeight: 24, marginTop: 12 },
+  meta: { fontFamily: font.medium, color: colors.gold, marginTop: 8 },
+  bio: { fontFamily: font.text, color: colors.white, fontSize: 17, lineHeight: 24, marginTop: 12 },
   photos: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginVertical: 16 },
-  thumb: { width: 92, height: 122, borderRadius: 14, backgroundColor: colors.card },
+  thumb: { width: 92, height: 122, borderRadius: 2, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line },
   remove: { fontFamily: font.medium, color: colors.mute, textAlign: 'center', marginTop: 4 },
-  card: { marginTop: 16, padding: 16, borderRadius: 18, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line },
-  cardLabel: { fontFamily: font.medium, color: colors.mute, letterSpacing: 1, textTransform: 'uppercase', fontSize: 12 },
-  cardTitle: { fontFamily: font.display, color: colors.bone, fontSize: 24, marginTop: 6 },
+  card: { ...glassSurface({ borderRadius: 2 }), marginTop: 16, padding: 16 },
+  cardLabel: { fontFamily: font.medium, color: colors.gold, letterSpacing: 1.6, textTransform: 'uppercase', fontSize: 11 },
+  cardTitle: { fontFamily: font.display, color: colors.white, fontSize: 26, marginTop: 6 },
   cardMeta: { fontFamily: font.text, color: colors.dim, marginTop: 4 },
-  group: { fontFamily: font.medium, color: colors.mute, letterSpacing: 1, textTransform: 'uppercase', fontSize: 12, marginTop: 16, marginBottom: 8 },
+  group: {
+    fontFamily: font.medium,
+    color: colors.gold,
+    letterSpacing: 1.6,
+    textTransform: 'uppercase',
+    fontSize: 11,
+    marginTop: 18,
+    marginBottom: 8,
+  },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 })

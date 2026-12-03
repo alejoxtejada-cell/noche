@@ -1,3 +1,5 @@
+import type { TFunction } from '../i18n/translate'
+
 export type Gender = 'mujer' | 'hombre' | 'otro'
 
 export type Photo = { id: string; url: string }
@@ -86,25 +88,27 @@ export type ChatMessage = {
 
 export const GENDERS: Gender[] = ['mujer', 'hombre', 'otro']
 
-export const GENDER_LABEL: Record<Gender, string> = {
-  mujer: 'Lobita',
-  hombre: 'Lobito',
-  otro: 'Otro',
+export function genderLabel(gender: Gender, t: TFunction): string {
+  if (gender === 'mujer') return t('brand.lobita')
+  if (gender === 'hombre') return t('brand.lobito')
+  return t('brand.other')
 }
 
-export function lemas(interests: Gender[] | null): string[] {
-  const ambos = ['Encuentra tu lobita', 'Encuentra tu lobito']
+export function lemas(interests: Gender[] | null, t: TFunction): string[] {
+  const ambos = [t('brand.sloganLobita'), t('brand.sloganLobito')]
   if (!interests) return ambos
   const lobita = interests.includes('mujer')
   const lobito = interests.includes('hombre')
-  if (lobita && !lobito) return ['Encuentra tu lobita']
-  if (lobito && !lobita) return ['Encuentra tu lobito']
+  if (lobita && !lobito) return [t('brand.sloganLobita')]
+  if (lobito && !lobita) return [t('brand.sloganLobito')]
   return ambos
 }
 
-export function buscaLabel(genders: Gender[]): string {
-  const names = genders.map((gender) => (gender === 'mujer' ? 'lobitas' : gender === 'hombre' ? 'lobitos' : 'otros'))
-  if (names.length === 0) return 'sin preferencia'
+export function buscaLabel(genders: Gender[], t: TFunction): string {
+  const names = genders.map((gender) =>
+    gender === 'mujer' ? t('brand.lobitas') : gender === 'hombre' ? t('brand.lobitos') : t('brand.others'),
+  )
+  if (names.length === 0) return t('brand.noPreference')
   if (names.length === 1) return names[0]
-  return `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`
+  return t('brand.joinAnd', { left: names.slice(0, -1).join(', '), right: names[names.length - 1] })
 }

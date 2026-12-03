@@ -2,6 +2,7 @@ import { Platform } from 'react-native'
 import * as SecureStore from 'expo-secure-store'
 
 const KEY = 'noche.token'
+const LOCALE_KEY = 'noche.locale'
 
 export async function loadToken(): Promise<string | null> {
   if (Platform.OS === 'web') {
@@ -24,4 +25,19 @@ export async function clearToken(): Promise<void> {
     return
   }
   await SecureStore.deleteItemAsync(KEY)
+}
+
+export async function loadLocale(): Promise<string | null> {
+  if (Platform.OS === 'web') {
+    return globalThis.localStorage?.getItem(LOCALE_KEY) ?? null
+  }
+  return SecureStore.getItemAsync(LOCALE_KEY)
+}
+
+export async function saveLocale(locale: string): Promise<void> {
+  if (Platform.OS === 'web') {
+    globalThis.localStorage?.setItem(LOCALE_KEY, locale)
+    return
+  }
+  await SecureStore.setItemAsync(LOCALE_KEY, locale)
 }

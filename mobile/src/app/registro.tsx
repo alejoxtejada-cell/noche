@@ -1,17 +1,21 @@
 import { useState } from 'react'
-import { Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Image, Platform, Pressable, StyleSheet, View } from 'react-native'
 import { Redirect, router } from 'expo-router'
 import * as ImagePicker from 'expo-image-picker'
-import { API_URL, ApiError, api } from '../lib/api'
+import { Text } from '../components/ui'
+import { Button, Chip, Field, Notice, Screen, Title } from '../components/ui'
+import { useI18n } from '../i18n'
+import { translateApiError } from '../i18n/errors'
+import { API_URL, api } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { colors, font } from '../lib/theme'
-import { GENDERS, GENDER_LABEL, type Gender } from '../lib/types'
-import { Button, Chip, Field, Notice, Screen, Title } from '../components/ui'
+import { GENDERS, genderLabel, type Gender } from '../lib/types'
 
 type LocalPhoto = { uri: string; name: string; type: string; file?: Blob }
 
 export default function Registro() {
   const { user, register, reload } = useAuth()
+  const { t } = useI18n()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -58,14 +62,14 @@ export default function Registro() {
   async function submit() {
     setError('')
     const parsedAge = Number(age)
-    if (name.trim().length < 2) return setError('Escribe tu nombre')
-    if (!email.includes('@')) return setError('Correo inválido')
-    if (password.length < 8) return setError('La contraseña debe tener al menos 8 caracteres')
-    if (!Number.isInteger(parsedAge) || parsedAge < 18) return setError('Tienes que tener 18 años o más')
-    if (!gender) return setError('Elige lobita, lobito u otro')
-    if (interests.length === 0) return setError('Elige a quién te interesa conocer')
-    if (bio.trim().length < 1) return setError('Escribe una bio corta')
-    if (photos.length < 1) return setError('Agrega de 1 a 6 fotos')
+    if (name.trim().length < 2) return setError(t('errors.NOMBRE'))
+    if (!email.includes('@')) return setError(t('errors.CORREO'))
+    if (password.length < 8) return setError(t('errors.CLAVE_MIN'))
+    if (!Number.isInteger(parsedAge) || parsedAge < 18) return setError(t('errors.EDAD'))
+    if (!gender) return setError(t('errors.GENERO'))
+    if (interests.length === 0) return setError(t('errors.INTERES'))
+    if (bio.trim().length < 1) return setError(t('errors.BIO'))
+    if (photos.length < 1) return setError(t('errors.PHOTOS_RANGE'))
 
     setBusy(true)
     try {
@@ -89,7 +93,7 @@ export default function Registro() {
       await reload(token)
       router.replace('/(main)/lugares')
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'No pudimos crear la cuenta')
+      setError(translateApiError(err, t, 'register.fail'))
     } finally {
       setBusy(false)
     }
@@ -98,55 +102,55 @@ export default function Registro() {
   return (
     <Screen scroll testID="pantalla-registro">
       <Pressable onPress={() => router.back()}>
-        <Text style={styles.back}>Volver</Text>
+        <Text style={styles.back}>{t('common.back')}</Text>
       </Pressable>
-      <Title>Crear cuenta</Title>
-      <Text style={styles.lead}>Tu perfil lo ven los lobitos y las lobitas del local donde hagas check-in esta noche.</Text>
-      <Field label="Nombre" testID="reg-name" value={name} onChangeText={setName} placeholder="Lucía Vega" />
+      <Title>{t('register.title')}</Title>
+      <Text style={styles.lead}>{t('register.lead')}</Text>
+      <Field label={t('register.name')} testID="reg-name" value={name} onChangeText={setName} placeholder={t('register.namePlaceholder')} />
       <Field
-        label="Correo"
+        label={t('register.email')}
         testID="reg-email"
         autoCapitalize="none"
         keyboardType="email-address"
         value={email}
         onChangeText={setEmail}
-        placeholder="lucia@correo.com"
+        placeholder={t('register.emailPlaceholder')}
       />
       <Field
-        label="Contraseña"
+        label={t('register.password')}
         testID="reg-password"
         secureTextEntry
         value={password}
         onChangeText={setPassword}
-        placeholder="Mínimo 8 caracteres"
+        placeholder={t('register.passwordPlaceholder')}
       />
       <Field
-        label="Edad"
+        label={t('register.age')}
         testID="reg-age"
         keyboardType="number-pad"
         value={age}
         onChangeText={setAge}
-        placeholder="18 o más"
+        placeholder={t('register.agePlaceholder')}
       />
-      <Text style={styles.hint}>Solo mayores de 18.</Text>
-      <Text style={styles.group}>Género</Text>
+      <Text style={styles.hint}>{t('register.adults')}</Text>
+      <Text style={styles.group}>{t('register.gender')}</Text>
       <View style={styles.row}>
         {GENDERS.map((item) => (
           <Chip
             key={item}
-            label={GENDER_LABEL[item]}
+            label={genderLabel(item, t)}
             selected={gender === item}
             onPress={() => setGender(item)}
             testID={`gender-${item}`}
           />
         ))}
       </View>
-      <Text style={styles.group}>Me interesan</Text>
+      <Text style={styles.group}>{t('register.interests')}</Text>
       <View style={styles.row}>
         {GENDERS.map((item) => (
           <Chip
             key={item}
-            label={GENDER_LABEL[item]}
+            label={genderLabel(item, t)}
             selected={interests.includes(item)}
             onPress={() => toggleInterest(item)}
             testID={`interest-${item}`}
@@ -154,44 +158,52 @@ export default function Registro() {
         ))}
       </View>
       <Field
-        label="Bio"
+        label={t('register.bio')}
         testID="reg-bio"
         value={bio}
         onChangeText={setBio}
-        placeholder="Una o dos frases. Nada de discurso."
+        placeholder={t('register.bioPlaceholder')}
         multiline
         style={{ minHeight: 88, textAlignVertical: 'top' }}
       />
-      <Text style={styles.group}>Fotos · {photos.length}/6</Text>
+      <Text style={styles.group}>{t('register.photos', { n: photos.length })}</Text>
       <View style={styles.photos}>
         {photos.map((photo, index) => (
           <Pressable key={photo.uri} onPress={() => setPhotos((current) => current.filter((_, i) => i !== index))}>
             <Image source={{ uri: photo.uri }} style={styles.thumb} />
-            <Text style={styles.remove}>Quitar</Text>
+            <Text style={styles.remove}>{t('common.remove')}</Text>
           </Pressable>
         ))}
       </View>
       <View style={styles.photoActions}>
-        <Button label="Elegir foto" kind="ghost" onPress={pick} testID="add-photo" />
+        <Button label={t('register.pick')} kind="ghost" onPress={pick} testID="add-photo" />
         {Platform.OS === 'web' ? (
-          <Button label="Usar foto de ejemplo" kind="ghost" onPress={ejemplo} testID="example-photo" />
+          <Button label={t('register.example')} kind="ghost" onPress={ejemplo} testID="example-photo" />
         ) : null}
       </View>
       {error ? <Notice tone="bad">{error}</Notice> : null}
       <View style={{ height: 16 }} />
-      <Button label={busy ? 'Creando…' : 'Crear cuenta'} onPress={submit} disabled={busy} testID="reg-submit" />
+      <Button label={busy ? t('register.creating') : t('register.submit')} onPress={submit} disabled={busy} testID="reg-submit" />
     </Screen>
   )
 }
 
 const styles = StyleSheet.create({
-  back: { fontFamily: font.medium, color: colors.mute, marginBottom: 8 },
-  lead: { fontFamily: font.text, color: colors.dim, fontSize: 16, lineHeight: 22, marginTop: 8, marginBottom: 6 },
+  back: { fontFamily: font.medium, color: colors.gold, marginBottom: 12, letterSpacing: 0.6 },
+  lead: { fontFamily: font.text, color: colors.dim, fontSize: 16, lineHeight: 23, marginTop: 8, marginBottom: 6 },
   hint: { fontFamily: font.text, color: colors.mute, marginTop: 6 },
-  group: { fontFamily: font.medium, color: colors.mute, letterSpacing: 1.1, textTransform: 'uppercase', fontSize: 12, marginTop: 18, marginBottom: 10 },
+  group: {
+    fontFamily: font.medium,
+    color: colors.gold,
+    letterSpacing: 1.6,
+    textTransform: 'uppercase',
+    fontSize: 11,
+    marginTop: 18,
+    marginBottom: 10,
+  },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   photos: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  thumb: { width: 84, height: 112, borderRadius: 12, backgroundColor: colors.card },
+  thumb: { width: 84, height: 112, borderRadius: 2, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line },
   remove: { fontFamily: font.medium, color: colors.mute, fontSize: 12, textAlign: 'center', marginTop: 4 },
   photoActions: { gap: 10, marginTop: 12 },
 })

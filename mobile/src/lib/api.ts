@@ -12,12 +12,14 @@ export class ApiError extends Error {
   status: number
   code?: string
   metros?: number
+  radioMetros?: number
 
-  constructor(status: number, message: string, code?: string, metros?: number) {
+  constructor(status: number, message: string, code?: string, metros?: number, radioMetros?: number) {
     super(message)
     this.status = status
     this.code = code
     this.metros = metros
+    this.radioMetros = radioMetros
   }
 }
 
@@ -50,9 +52,10 @@ async function request<T>(
     error?: string
     code?: string
     metros?: number
+    radioMetros?: number
   }
   if (!response.ok) {
-    throw new ApiError(response.status, data.error || 'No pudimos completar eso', data.code, data.metros)
+    throw new ApiError(response.status, data.error || 'No pudimos completar eso', data.code, data.metros, data.radioMetros)
   }
   return data as T
 }
