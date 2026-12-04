@@ -4,7 +4,9 @@ import crypto from 'crypto'
 import { hashPassword } from './auth'
 import { openDatabase } from './db'
 import { nightExpiresAt } from './time'
+import { attractedTo, type Orientation } from './orientation'
 import { ageOn, signFromDate, type Sign } from './zodiac'
+import type { Gender } from './rules'
 
 const PASSWORD = 'noche1234'
 
@@ -12,9 +14,9 @@ type DemoUser = {
   email: string
   name: string
   birthDate: string
-  gender: 'mujer' | 'hombre' | 'otro'
+  gender: Gender
+  orientation: Orientation
   bio: string
-  interestedIn: Array<'mujer' | 'hombre' | 'otro'>
   photos: string[]
   venueId: string
   sign?: Sign
@@ -27,7 +29,7 @@ const USERS: DemoUser[] = [
     birthDate: '1999-08-10',
     gender: 'mujer',
     bio: 'Barranco de noche, ceviche tarde y gente que sabe irse a tiempo.',
-    interestedIn: ['hombre'],
+    orientation: 'heterosexual',
     photos: ['seed/lucia.jpg', 'seed/lucia-2.jpg'],
     venueId: 'bruma-barranco',
   },
@@ -37,7 +39,7 @@ const USERS: DemoUser[] = [
     birthDate: '1997-11-08',
     gender: 'hombre',
     bio: 'Arquitecto. Si hay buena música me quedo. Si hay cola, me voy.',
-    interestedIn: ['mujer'],
+    orientation: 'heterosexual',
     photos: ['seed/mateo.jpg', 'seed/mateo-2.jpg'],
     venueId: 'bruma-barranco',
   },
@@ -47,7 +49,7 @@ const USERS: DemoUser[] = [
     birthDate: '2000-04-08',
     gender: 'mujer',
     bio: 'Diseño y bares chicos. Hoy salí sin plan.',
-    interestedIn: ['hombre'],
+    orientation: 'heterosexual',
     photos: ['seed/camila.jpg'],
     venueId: 'bruma-barranco',
   },
@@ -57,7 +59,7 @@ const USERS: DemoUser[] = [
     birthDate: '1995-04-02',
     gender: 'hombre',
     bio: 'Cocino los domingos. Entre semana, un trago y conversación corta.',
-    interestedIn: ['mujer'],
+    orientation: 'heterosexual',
     photos: ['seed/diego.jpg'],
     venueId: 'bruma-barranco',
   },
@@ -67,7 +69,7 @@ const USERS: DemoUser[] = [
     birthDate: '2002-05-18',
     gender: 'mujer',
     bio: 'Bailo mal y aun así salgo. Cuéntame algo que no esté en tu bio.',
-    interestedIn: ['hombre'],
+    orientation: 'heterosexual',
     photos: ['seed/renata.jpg'],
     venueId: 'bruma-barranco',
   },
@@ -77,7 +79,7 @@ const USERS: DemoUser[] = [
     birthDate: '1998-02-02',
     gender: 'hombre',
     bio: 'Vivo cerca. Si el local está lleno, mejor todavía.',
-    interestedIn: ['mujer'],
+    orientation: 'heterosexual',
     photos: ['seed/alonso.jpg'],
     venueId: 'bruma-barranco',
   },
@@ -87,7 +89,7 @@ const USERS: DemoUser[] = [
     birthDate: '1999-09-10',
     gender: 'otro',
     bio: 'Vinilos, fotos y planes que no sean un brunch.',
-    interestedIn: ['otro'],
+    orientation: 'bisexual',
     photos: ['seed/sofia.jpg'],
     venueId: 'bruma-barranco',
   },
@@ -97,7 +99,7 @@ const USERS: DemoUser[] = [
     birthDate: '2000-02-15',
     gender: 'otro',
     bio: 'Mitad estudio, mitad pista. Hoy toca pista.',
-    interestedIn: ['otro'],
+    orientation: 'bisexual',
     photos: ['seed/kenji.jpg'],
     venueId: 'bruma-barranco',
   },
@@ -107,7 +109,7 @@ const USERS: DemoUser[] = [
     birthDate: '1996-11-28',
     gender: 'mujer',
     bio: 'Miraflores, pero solo si hay mesa.',
-    interestedIn: ['hombre'],
+    orientation: 'heterosexual',
     photos: ['seed/andrea.jpg'],
     venueId: 'azotea-miraflores',
   },
@@ -117,7 +119,7 @@ const USERS: DemoUser[] = [
     birthDate: '1993-05-20',
     gender: 'hombre',
     bio: 'Una copa, cero drama.',
-    interestedIn: ['mujer'],
+    orientation: 'heterosexual',
     photos: ['seed/luis.jpg'],
     venueId: 'salon-280-san-isidro',
   },
@@ -137,8 +139,8 @@ function main() {
   const insertUser = db.prepare(
     `INSERT INTO users (
        id, email, password_hash, name, age, gender, bio, interested_in, created_at,
-       birth_date, zodiac, zodiac_priority, zodiac_elements, zodiac_signs
-     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, '[]', '[]')`,
+       birth_date, zodiac, zodiac_priority, zodiac_elements, zodiac_signs, orientation
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, '[]', '[]', ?)`,
   )
   const insertPhoto = db.prepare('INSERT INTO photos (id, user_id, filename, position) VALUES (?, ?, ?, ?)')
   const insertCheckin = db.prepare(
@@ -159,10 +161,11 @@ function main() {
         ageOn(user.birthDate, stamp),
         user.gender,
         user.bio,
-        JSON.stringify(user.interestedIn),
+        JSON.stringify(attractedTo(user.gender, user.orientation)),
         created,
         user.birthDate,
         user.sign ?? signFromDate(user.birthDate),
+        user.orientation,
       )
       user.photos.forEach((filename, index) => insertPhoto.run(crypto.randomUUID(), id, filename, index))
       insertCheckin.run(crypto.randomUUID(), id, user.venueId, created, expires)

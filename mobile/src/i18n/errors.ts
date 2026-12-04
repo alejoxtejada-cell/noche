@@ -37,6 +37,8 @@ const BY_MESSAGE: Record<string, string> = {
   'Fecha inválida': 'errors.FECHA',
   'Elige un signo': 'errors.SIGNO',
   'Elige un elemento': 'errors.ELEMENTO',
+  'Elige una orientación': 'errors.ORIENTACION',
+  'No coinciden las orientaciones': 'errors.ORIENTACION_MATCH',
   'Elige lobita, lobito u otro': 'errors.GENERO',
   'Escribe una bio corta': 'errors.BIO',
   'La bio debe tener entre 1 y 280 caracteres': 'errors.BIO_LEN',

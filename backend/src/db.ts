@@ -116,6 +116,7 @@ function migrate(db: DB) {
   ensureColumn(db, 'users', 'zodiac_priority', 'INTEGER NOT NULL DEFAULT 0')
   ensureColumn(db, 'users', 'zodiac_elements', "TEXT NOT NULL DEFAULT '[]'")
   ensureColumn(db, 'users', 'zodiac_signs', "TEXT NOT NULL DEFAULT '[]'")
+  ensureColumn(db, 'users', 'orientation', 'TEXT')
 
   const upsert = db.prepare(`
     INSERT INTO venues (id, name, district, address, lat, lng, blurb, ejemplo, sort_order)

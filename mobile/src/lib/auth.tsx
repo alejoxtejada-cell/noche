@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { api } from './api'
 import { connectSocket, disconnectSocket } from './realtime'
 import { clearToken, loadToken, saveToken } from './storage'
-import type { Gender, User } from './types'
+import type { Gender, Orientation, User } from './types'
 import type { Sign } from './zodiac'
 
 type RegisterInput = {
@@ -12,9 +12,10 @@ type RegisterInput = {
   age?: number
   birthDate?: string
   zodiac?: Sign
+  orientation?: Orientation
   gender: Gender
   bio: string
-  interestedIn: Gender[]
+  interestedIn?: Gender[]
 }
 
 type AuthValue = {

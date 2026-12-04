@@ -2,6 +2,7 @@ import type { TFunction } from '../i18n/translate'
 import type { ElementName, Sign } from './zodiac'
 
 export type Gender = 'mujer' | 'hombre' | 'otro'
+export type Orientation = 'gay' | 'lesbiana' | 'bisexual' | 'heterosexual'
 
 export type Photo = { id: string; url: string }
 
@@ -21,6 +22,7 @@ export type User = {
   name: string
   age: number
   gender: Gender
+  orientation: Orientation | null
   bio: string
   interestedIn: Gender[]
   birthDate: string | null

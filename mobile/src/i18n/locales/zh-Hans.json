@@ -227,7 +227,9 @@
     "PHOTOS_RANGE": "请添加 1 到 6 张照片",
     "FECHA": "日期无效",
     "SIGNO": "请选择星座",
-    "ELEMENTO": "请选择元素"
+    "ELEMENTO": "请选择元素",
+    "ORIENTACION": "请选择性取向",
+    "ORIENTACION_MATCH": "性取向不匹配"
   },
   "zodiac": {
     "lead": "日期会建议星座，你可以修改。",
@@ -259,5 +261,13 @@
       "air": "风",
       "water": "水"
     }
+  },
+  "orient": {
+    "lead": "动态只显示彼此合适的人。",
+    "section": "性取向",
+    "gay": "男同性恋",
+    "lesbiana": "女同性恋",
+    "bisexual": "双性恋",
+    "heterosexual": "异性恋"
   }
 }

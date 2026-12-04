@@ -10,7 +10,9 @@ import { api, mediaUrl } from '../../lib/api'
 import { useAuth } from '../../lib/auth'
 import { cierreEn } from '../../lib/format'
 import { colors, font, glassSurface } from '../../lib/theme'
-import { GENDERS, buscaLabel, genderLabel, type Gender } from '../../lib/types'
+import { GENDERS, genderLabel, type Gender, type Orientation } from '../../lib/types'
+
+const ORIENTATIONS: Orientation[] = ['gay', 'lesbiana', 'bisexual', 'heterosexual']
 import { ELEMENTS, SIGN_GLYPH, SIGNS, type ElementName, type Sign } from '../../lib/zodiac'
 
 export default function Perfil() {
@@ -21,7 +23,7 @@ export default function Perfil() {
   const [bio, setBio] = useState(user?.bio ?? '')
   const [age, setAge] = useState(String(user?.age ?? ''))
   const [gender, setGender] = useState<Gender>(user?.gender ?? 'otro')
-  const [interests, setInterests] = useState<Gender[]>(user?.interestedIn ?? [])
+  const [orientation, setOrientation] = useState<Orientation | null>(user?.orientation ?? null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -47,14 +49,14 @@ export default function Perfil() {
       setError(t('errors.EDAD'))
       return
     }
-    if (interests.length === 0) {
-      setError(t('errors.INTERES'))
+    if (!orientation) {
+      setError(t('errors.ORIENTACION'))
       return
     }
     setBusy(true)
     setError('')
     try {
-      const res = await api.update(token!, { name, bio, age: parsed, gender, interestedIn: interests })
+      const res = await api.update(token!, { name, bio, age: parsed, gender, orientation })
       setUser(res.usuario)
       setEditing(false)
     } catch (err) {
@@ -108,8 +110,9 @@ export default function Perfil() {
   return (
     <Screen scroll testID="pantalla-perfil">
       <Title>{user.name}</Title>
-      <Text style={styles.meta}>
-        {t('profile.years', { age: user.age })} · {genderLabel(user.gender, t)} · {t('feed.looking', { who: buscaLabel(user.interestedIn, t) })}
+      <Text style={styles.meta} testID="perfil-orientacion">
+        {t('profile.years', { age: user.age })} · {genderLabel(user.gender, t)}
+        {user.orientation ? ` · ${t(`orient.${user.orientation}`)}` : ''}
       </Text>
       {!editing ? <Text style={styles.bio}>{user.bio}</Text> : null}
       <View style={styles.photos}>
@@ -194,16 +197,15 @@ export default function Perfil() {
               <Chip key={item} label={genderLabel(item, t)} selected={gender === item} onPress={() => setGender(item)} />
             ))}
           </View>
-          <Text style={styles.group}>{t('profile.interests')}</Text>
+          <Text style={styles.group}>{t('orient.section')}</Text>
           <View style={styles.row}>
-            {GENDERS.map((item) => (
+            {ORIENTATIONS.map((item) => (
               <Chip
                 key={item}
-                label={genderLabel(item, t)}
-                selected={interests.includes(item)}
-                onPress={() =>
-                  setInterests((current) => (current.includes(item) ? current.filter((value) => value !== item) : [...current, item]))
-                }
+                label={t(`orient.${item}`)}
+                selected={orientation === item}
+                onPress={() => setOrientation(item)}
+                testID={`edit-orient-${item}`}
               />
             ))}
           </View>
@@ -222,7 +224,7 @@ export default function Perfil() {
               setBio(user.bio)
               setAge(String(user.age))
               setGender(user.gender)
-              setInterests(user.interestedIn)
+              setOrientation(user.orientation)
               setEditing(true)
             }}
             testID="editar-perfil"

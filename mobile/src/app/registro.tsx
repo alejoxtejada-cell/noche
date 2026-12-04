@@ -9,7 +9,9 @@ import { translateApiError } from '../i18n/errors'
 import { API_URL, api } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { colors, font } from '../lib/theme'
-import { GENDERS, genderLabel, type Gender } from '../lib/types'
+import { GENDERS, genderLabel, type Gender, type Orientation } from '../lib/types'
+
+const ORIENTATIONS: Orientation[] = ['gay', 'lesbiana', 'bisexual', 'heterosexual']
 import { SIGN_GLYPH, SIGNS, ageOn, parseBirthDate, signFromDate, type Sign } from '../lib/zodiac'
 
 type LocalPhoto = { uri: string; name: string; type: string; file?: Blob }
@@ -23,20 +25,16 @@ export default function Registro() {
   const [birthDate, setBirthDate] = useState('')
   const [sign, setSign] = useState<Sign | null>(null)
   const [gender, setGender] = useState<Gender | null>(null)
-  const [interests, setInterests] = useState<Gender[]>([])
+  const [orientation, setOrientation] = useState<Orientation | null>(null)
   const [bio, setBio] = useState('')
   const [photos, setPhotos] = useState<LocalPhoto[]>([])
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const [step, setStep] = useState<'lang' | 'zodiac' | 'form'>('lang')
+  const [step, setStep] = useState<'lang' | 'zodiac' | 'form' | 'orient'>('lang')
   const [savingLang, setSavingLang] = useState(false)
 
   if (user && user.photos.length > 0) {
     return <Redirect href={user.checkin ? '/(main)/feed' : '/(main)/lugares'} />
-  }
-
-  function toggleInterest(value: Gender) {
-    setInterests((current) => (current.includes(value) ? current.filter((item) => item !== value) : [...current, value]))
   }
 
   async function pick() {
@@ -70,7 +68,7 @@ export default function Registro() {
     if (!email.includes('@')) return setError(t('errors.CORREO'))
     if (password.length < 8) return setError(t('errors.CLAVE_MIN'))
     if (!gender) return setError(t('errors.GENERO'))
-    if (interests.length === 0) return setError(t('errors.INTERES'))
+    if (!orientation) return setError(t('errors.ORIENTACION'))
     if (bio.trim().length < 1) return setError(t('errors.BIO'))
     if (photos.length < 1) return setError(t('errors.PHOTOS_RANGE'))
 
@@ -82,9 +80,9 @@ export default function Registro() {
         password,
         birthDate,
         zodiac: sign,
+        orientation,
         gender,
         bio: bio.trim(),
-        interestedIn: interests,
       })
       for (const photo of photos) {
         const form = new FormData()
@@ -145,6 +143,17 @@ export default function Registro() {
     setStep('form')
   }
 
+  function continueForm() {
+    if (name.trim().length < 2) return setError(t('errors.NOMBRE'))
+    if (!email.includes('@')) return setError(t('errors.CORREO'))
+    if (password.length < 8) return setError(t('errors.CLAVE_MIN'))
+    if (!gender) return setError(t('errors.GENERO'))
+    if (bio.trim().length < 1) return setError(t('errors.BIO'))
+    if (photos.length < 1) return setError(t('errors.PHOTOS_RANGE'))
+    setError('')
+    setStep('orient')
+  }
+
   if (step === 'zodiac') {
     return (
       <Screen scroll testID="pantalla-zodiaco">
@@ -178,6 +187,32 @@ export default function Registro() {
         {error ? <Notice tone="bad">{error}</Notice> : null}
         <View style={{ height: 16 }} />
         <Button label={t('lang.continue')} onPress={continueZodiac} testID="zodiac-continue" />
+      </Screen>
+    )
+  }
+
+  if (step === 'orient') {
+    return (
+      <Screen scroll testID="pantalla-orientacion">
+        <Pressable onPress={() => setStep('form')} testID="orient-back">
+          <Text style={styles.back}>{t('common.back')}</Text>
+        </Pressable>
+        <Title>{t('register.title')}</Title>
+        <Text style={styles.lead}>{t('orient.lead')}</Text>
+        <View style={styles.row}>
+          {ORIENTATIONS.map((item) => (
+            <Chip
+              key={item}
+              label={t(`orient.${item}`)}
+              selected={orientation === item}
+              onPress={() => setOrientation(item)}
+              testID={`orient-${item}`}
+            />
+          ))}
+        </View>
+        {error ? <Notice tone="bad">{error}</Notice> : null}
+        <View style={{ height: 16 }} />
+        <Button label={busy ? t('register.creating') : t('register.submit')} onPress={submit} disabled={busy} testID="reg-submit" />
       </Screen>
     )
   }
@@ -219,18 +254,6 @@ export default function Registro() {
           />
         ))}
       </View>
-      <Text style={styles.group}>{t('register.interests')}</Text>
-      <View style={styles.row}>
-        {GENDERS.map((item) => (
-          <Chip
-            key={item}
-            label={genderLabel(item, t)}
-            selected={interests.includes(item)}
-            onPress={() => toggleInterest(item)}
-            testID={`interest-${item}`}
-          />
-        ))}
-      </View>
       <Field
         label={t('register.bio')}
         testID="reg-bio"
@@ -257,7 +280,7 @@ export default function Registro() {
       </View>
       {error ? <Notice tone="bad">{error}</Notice> : null}
       <View style={{ height: 16 }} />
-      <Button label={busy ? t('register.creating') : t('register.submit')} onPress={submit} disabled={busy} testID="reg-submit" />
+      <Button label={t('lang.continue')} onPress={continueForm} testID="reg-continue" />
     </Screen>
   )
 }

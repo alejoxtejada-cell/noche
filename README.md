@@ -7,7 +7,7 @@ Hay dos partes:
 - `backend`: API en Node.js, Express y SQLite (`node:sqlite`).
 - `mobile`: app en React Native con Expo (TypeScript). Corre en Expo Go o en el navegador.
 
-Quien entra con una cuenta usa español (Perú), o el idioma que ya tenía guardado. Al crear una cuenta, el primer paso es elegir idioma y el siguiente es la fecha de nacimiento y el signo. También se pueden cambiar en Perfil, junto con la compatibilidad. El feed del mismo local ordena por esa compatibilidad. Están español (Perú), inglés, alemán, francés, chino simplificado, portugués, italiano, japonés, coreano, ruso y árabe. Los nombres de los locales no se traducen.
+Quien entra con una cuenta usa español (Perú), o el idioma que ya tenía guardado. Al crear una cuenta, el primer paso es elegir idioma, luego la fecha de nacimiento y el signo, y al final la orientación. La orientación sustituye a «a quién te interesa»: gay ve hombres gay o bisexuales, lesbiana ve mujeres lesbianas o bisexuales, heterosexual ve el género binario opuesto si es hetero o bi, y bisexual ve a quien incluye su género. El género «otro» no tiene un opuesto único: heterosexual con «otro» queda abierto a hombres y mujeres, así que encaja con personas bisexuales, no con heterosexuales binarios. Gay y lesbiana siguen significando hombres y mujeres. El feed del mismo local aplica ese filtro y después ordena por compatibilidad de signo. Están español (Perú), inglés, alemán, francés, chino simplificado, portugués, italiano, japonés, coreano, ruso y árabe. Los nombres de los locales no se traducen.
 
 ## Requisitos
 

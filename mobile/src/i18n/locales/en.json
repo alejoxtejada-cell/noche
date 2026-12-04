@@ -227,7 +227,9 @@
     "PHOTOS_RANGE": "Add 1 to 6 photos",
     "FECHA": "Invalid date",
     "SIGNO": "Choose a sign",
-    "ELEMENTO": "Choose an element"
+    "ELEMENTO": "Choose an element",
+    "ORIENTACION": "Choose an orientation",
+    "ORIENTACION_MATCH": "Your orientations do not match"
   },
   "zodiac": {
     "lead": "The date suggests the sign. You can change it.",
@@ -259,5 +261,13 @@
       "air": "Air",
       "water": "Water"
     }
+  },
+  "orient": {
+    "lead": "The feed shows people who fit you and whom you fit.",
+    "section": "Orientation",
+    "gay": "Gay",
+    "lesbiana": "Lesbian",
+    "bisexual": "Bisexual",
+    "heterosexual": "Heterosexual"
   }
 }

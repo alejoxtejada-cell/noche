@@ -1,4 +1,4 @@
-import type { ChatMessage, Gender, Match, Person, User, Venue } from './types'
+import type { ChatMessage, Gender, Match, Orientation, Person, User, Venue } from './types'
 import type { ElementName, Sign } from './zodiac'
 
 const configured = process.env.EXPO_PUBLIC_API_URL
@@ -70,9 +70,10 @@ export const api = {
     age?: number
     birthDate?: string
     zodiac?: Sign
+    orientation?: Orientation
     gender: Gender
     bio: string
-    interestedIn: Gender[]
+    interestedIn?: Gender[]
   }) => request<{ token: string; usuario: User }>('/api/auth/registro', { body }),
   login: (email: string, password: string) =>
     request<{ token: string; usuario: User }>('/api/auth/login', { body: { email, password } }),
@@ -80,7 +81,7 @@ export const api = {
   update: (
     token: string,
     body: Partial<
-      Pick<User, 'name' | 'age' | 'gender' | 'bio' | 'interestedIn' | 'birthDate' | 'zodiac' | 'zodiacPriority'>
+      Pick<User, 'name' | 'age' | 'gender' | 'bio' | 'interestedIn' | 'birthDate' | 'zodiac' | 'zodiacPriority' | 'orientation'>
     > & { zodiacElements?: ElementName[]; zodiacSigns?: Sign[] },
   ) => request<{ usuario: User }>('/api/me', { method: 'PATCH', token, body }),
   foto: (token: string, form: FormData) => request<{ usuario: User }>('/api/me/fotos', { token, form }),

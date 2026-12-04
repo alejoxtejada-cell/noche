@@ -7,6 +7,7 @@ import multer from 'multer'
 import { openDatabase, type DB } from './db'
 import { checkPassword, hashPassword, signToken, verifyToken } from './auth'
 import { CHECKIN_RADIUS_M, distanceMeters, isValidCoord } from './geo'
+import { attractedTo, isOrientation, mutuallyCompatible, type Orientation } from './orientation'
 import { canSendMessage, isGender, waitingForHer, type Gender } from './rules'
 import {
   ageOn,
@@ -111,7 +112,8 @@ export function createApp(opts: AppOptions) {
     const name = requireName(req.body?.name)
     const gender = requireGender(req.body?.gender)
     const bio = requireBio(req.body?.bio)
-    const interestedIn = requireInterests(req.body?.interestedIn)
+    const orientation = req.body?.orientation === undefined ? null : requireOrientation(req.body.orientation)
+    const interestedIn = orientation ? attractedTo(gender, orientation) : requireInterests(req.body?.interestedIn)
     const chart = readChart(req.body ?? {}, now())
     const id = crypto.randomUUID()
     const createdAt = now().toISOString()
@@ -119,8 +121,8 @@ export function createApp(opts: AppOptions) {
       db.prepare(
         `INSERT INTO users (
            id, email, password_hash, name, age, gender, bio, interested_in, created_at,
-           birth_date, zodiac, zodiac_priority, zodiac_elements, zodiac_signs
-         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           birth_date, zodiac, zodiac_priority, zodiac_elements, zodiac_signs, orientation
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       ).run(
         id,
         email,
@@ -136,6 +138,7 @@ export function createApp(opts: AppOptions) {
         chart.prioritize ? 1 : 0,
         JSON.stringify(chart.elements),
         JSON.stringify(chart.favorites),
+        orientation,
       )
     } catch (error) {
       if (isUnique(error)) throw new HttpError(409, 'Ese correo ya está registrado', 'CORREO_USADO')
@@ -164,13 +167,19 @@ export function createApp(opts: AppOptions) {
     const name = req.body?.name === undefined ? current.name : requireName(req.body.name)
     const gender = req.body?.gender === undefined ? (current.gender as Gender) : requireGender(req.body.gender)
     const bio = req.body?.bio === undefined ? current.bio : requireBio(req.body.bio)
-    const interestedIn =
-      req.body?.interestedIn === undefined ? parseInterests(current.interested_in) : requireInterests(req.body.interestedIn)
+    const orientation =
+      req.body?.orientation === undefined ? storedOrientation(current.orientation) : requireOrientation(req.body.orientation)
+    const interestedIn = orientation
+      ? attractedTo(gender, orientation)
+      : req.body?.interestedIn === undefined
+        ? parseInterests(current.interested_in)
+        : requireInterests(req.body.interestedIn)
     const chart = readChart(req.body ?? {}, now(), { ...profileOf(current), age: current.age })
     db.prepare(
       `UPDATE users
        SET name = ?, age = ?, gender = ?, bio = ?, interested_in = ?,
-           birth_date = ?, zodiac = ?, zodiac_priority = ?, zodiac_elements = ?, zodiac_signs = ?
+           birth_date = ?, zodiac = ?, zodiac_priority = ?, zodiac_elements = ?, zodiac_signs = ?,
+           orientation = ?
        WHERE id = ?`,
     ).run(
       name,
@@ -183,6 +192,7 @@ export function createApp(opts: AppOptions) {
       chart.prioritize ? 1 : 0,
       JSON.stringify(chart.elements),
       JSON.stringify(chart.favorites),
+      orientation,
       userId,
     )
     res.json({ usuario: publicMe(db, userId, now()) })
@@ -296,7 +306,6 @@ export function createApp(opts: AppOptions) {
       res.json({ local: null, gente: [] })
       return
     }
-    const myInterests = parseInterests(me.interested_in)
     const rows = db
       .prepare(
         `SELECT u.*, c.verified AS checkin_verified, c.expires_at, v.name AS venue_name, v.district
@@ -316,10 +325,7 @@ export function createApp(opts: AppOptions) {
 
     const mine = profileOf(me)
     const gente = rows
-      .filter((row) => {
-        const theirs = parseInterests(row.interested_in)
-        return myInterests.includes(row.gender as Gender) && theirs.includes(me.gender as Gender)
-      })
+      .filter((row) => compatibleUsers(me, row))
       .map((row) => {
         const chart = profileOf(row)
         return {
@@ -368,6 +374,8 @@ export function createApp(opts: AppOptions) {
     }
     if (isBlocked(db, userId, targetId)) throw new HttpError(403, 'No puedes ver a esta persona', 'BLOQUEO')
     if (photoCount(db, targetId) < 1) throw new HttpError(400, 'Ese perfil no tiene fotos', 'FOTOS')
+    const me = mustUser(db, userId)
+    if (!compatibleUsers(me, them)) throw new HttpError(403, 'No coinciden las orientaciones', 'ORIENTACION')
 
     const existing = db.prepare('SELECT id FROM swipes WHERE from_user_id = ? AND to_user_id = ?').get(userId, targetId)
     if (existing) throw new HttpError(409, 'Ya decidiste sobre este perfil', 'YA_DECIDISTE')
@@ -560,6 +568,7 @@ type UserRow = {
   zodiac_priority?: number | null
   zodiac_elements?: string | null
   zodiac_signs?: string | null
+  orientation?: string | null
 }
 
 type VenueRow = {
@@ -640,6 +649,7 @@ function publicMe(db: DB, userId: string, at: Date) {
     gender: user.gender,
     bio: user.bio,
     interestedIn: parseInterests(user.interested_in),
+    orientation: storedOrientation(user.orientation),
     birthDate: profileOf(user).birthDate,
     zodiac: profileOf(user).sign,
     zodiacPriority: profileOf(user).prioritize,
@@ -896,6 +906,22 @@ function requireSigns(value: unknown): Sign[] {
   const unique = [...new Set(value)]
   if (!unique.every(isSign)) throw new HttpError(400, 'Elige un signo', 'SIGNO')
   return unique
+}
+
+function storedOrientation(value: string | null | undefined): Orientation | null {
+  return isOrientation(value) ? value : null
+}
+
+function compatibleUsers(a: UserRow, b: UserRow): boolean {
+  return mutuallyCompatible(
+    { gender: a.gender as Gender, orientation: storedOrientation(a.orientation), interestedIn: parseInterests(a.interested_in) },
+    { gender: b.gender as Gender, orientation: storedOrientation(b.orientation), interestedIn: parseInterests(b.interested_in) },
+  )
+}
+
+function requireOrientation(value: unknown): Orientation {
+  if (!isOrientation(value)) throw new HttpError(400, 'Elige una orientación', 'ORIENTACION')
+  return value
 }
 
 function requireAge(value: unknown): number {
