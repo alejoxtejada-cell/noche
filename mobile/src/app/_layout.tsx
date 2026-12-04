@@ -9,7 +9,6 @@ import {
 } from '@expo-google-fonts/cormorant-garamond'
 import { Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold } from '@expo-google-fonts/manrope'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
-import { Idioma } from '../components/Idioma'
 import { Text } from '../components/ui'
 import { I18nProvider, useI18n } from '../i18n'
 import { AuthProvider, useAuth } from '../lib/auth'
@@ -61,7 +60,7 @@ function Shell() {
 
 function Gate() {
   const { loading } = useAuth()
-  const { ready, chosen, t } = useI18n()
+  const { ready, t } = useI18n()
   if (!ready || loading) {
     return (
       <View style={styles.splash}>
@@ -73,7 +72,6 @@ function Gate() {
       </View>
     )
   }
-  if (!chosen) return <Idioma />
   return (
     <Stack
       screenOptions={{

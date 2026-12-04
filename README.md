@@ -7,7 +7,7 @@ Hay dos partes:
 - `backend`: API en Node.js, Express y SQLite (`node:sqlite`).
 - `mobile`: app en React Native con Expo (TypeScript). Corre en Expo Go o en el navegador.
 
-La interfaz abre con un selector de idioma y recuerda la elección. El predeterminado es español (Perú). También está en inglés, alemán, francés, chino simplificado, portugués, italiano, japonés, coreano, ruso y árabe. Los nombres de los locales no se traducen.
+Quien entra con una cuenta usa español (Perú), o el idioma que ya tenía guardado. Al crear una cuenta, el primer paso es elegir idioma. También se puede cambiar en Perfil. Están español (Perú), inglés, alemán, francés, chino simplificado, portugués, italiano, japonés, coreano, ruso y árabe. Los nombres de los locales no se traducen.
 
 ## Requisitos
 

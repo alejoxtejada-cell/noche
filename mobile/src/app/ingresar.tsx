@@ -5,8 +5,9 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Button, Field, Notice, Text, Title } from '../components/ui'
 import { useI18n } from '../i18n'
 import { translateApiError } from '../i18n/errors'
+import { mediaUrl } from '../lib/api'
 import { useAuth } from '../lib/auth'
-import { colors, font, glassSurface } from '../lib/theme'
+import { colors, font } from '../lib/theme'
 
 const heroVideo = require('../../assets/wolf-hero.mp4')
 const heroPoster = require('../../assets/wolf-poster.jpg')
@@ -105,13 +106,13 @@ export default function Ingresar() {
           <View style={styles.demo}>
             <Text style={styles.demoLabel}>{t('login.demo')}</Text>
             <View style={styles.demoRow}>
-              <Pressable testID="demo-lucia" style={styles.demoBtn} onPress={() => submit('lucia@noche.demo', 'noche1234')}>
+              <Pressable testID="demo-lucia" style={styles.demoChip} onPress={() => submit('lucia@noche.demo', 'noche1234')}>
+                <Image source={{ uri: mediaUrl('/uploads/seed/lucia.jpg') }} style={styles.demoAvatar} />
                 <Text style={styles.demoName}>Lucía</Text>
-                <Text style={styles.demoMeta}>{t('brand.lobitaLower')}</Text>
               </Pressable>
-              <Pressable testID="demo-mateo" style={styles.demoBtn} onPress={() => submit('mateo@noche.demo', 'noche1234')}>
+              <Pressable testID="demo-mateo" style={styles.demoChip} onPress={() => submit('mateo@noche.demo', 'noche1234')}>
+                <Image source={{ uri: mediaUrl('/uploads/seed/mateo.jpg') }} style={styles.demoAvatar} />
                 <Text style={styles.demoName}>Mateo</Text>
-                <Text style={styles.demoMeta}>{t('brand.lobitoLower')}</Text>
               </Pressable>
             </View>
           </View>
@@ -160,14 +161,17 @@ const styles = StyleSheet.create({
   gap: { height: 18 },
   linkWrap: { alignItems: 'center', paddingVertical: 16 },
   link: { fontFamily: font.medium, color: colors.white, fontSize: 15, letterSpacing: 0.4, textDecorationLine: 'underline' },
-  demo: { marginTop: 8, gap: 10 },
-  demoLabel: { fontFamily: font.medium, color: colors.gold, fontSize: 11, letterSpacing: 0.6 },
-  demoRow: { flexDirection: 'row', gap: 10 },
-  demoBtn: {
-    flex: 1,
-    ...glassSurface({ borderRadius: 2 }),
-    padding: 14,
+  demo: { marginTop: 4, gap: 8 },
+  demoLabel: { fontFamily: font.text, color: colors.mute, fontSize: 11 },
+  demoRow: { flexDirection: 'row', gap: 14, alignItems: 'center' },
+  demoChip: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  demoAvatar: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.line,
   },
-  demoName: { fontFamily: font.display, color: colors.white, fontSize: 22 },
-  demoMeta: { fontFamily: font.text, color: colors.mute, marginTop: 2 },
+  demoName: { fontFamily: font.medium, color: colors.dim, fontSize: 12 },
 })

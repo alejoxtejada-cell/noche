@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { Image, Platform, Pressable, StyleSheet, View } from 'react-native'
 import { Redirect, router } from 'expo-router'
 import * as ImagePicker from 'expo-image-picker'
-import { Text } from '../components/ui'
-import { Button, Chip, Field, Notice, Screen, Title } from '../components/ui'
+import { LanguageOptions } from '../components/LanguageOptions'
+import { Button, Chip, Field, Notice, Screen, Text, Title } from '../components/ui'
 import { useI18n } from '../i18n'
 import { translateApiError } from '../i18n/errors'
 import { API_URL, api } from '../lib/api'
@@ -15,7 +15,7 @@ type LocalPhoto = { uri: string; name: string; type: string; file?: Blob }
 
 export default function Registro() {
   const { user, register, reload } = useAuth()
-  const { t } = useI18n()
+  const { t, locale, preview, commit } = useI18n()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -26,6 +26,8 @@ export default function Registro() {
   const [photos, setPhotos] = useState<LocalPhoto[]>([])
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [step, setStep] = useState<'lang' | 'form'>('lang')
+  const [savingLang, setSavingLang] = useState(false)
 
   if (user && user.photos.length > 0) {
     return <Redirect href={user.checkin ? '/(main)/feed' : '/(main)/lugares'} />
@@ -99,9 +101,35 @@ export default function Registro() {
     }
   }
 
+  async function continueLang() {
+    setSavingLang(true)
+    try {
+      await commit()
+      setStep('form')
+    } finally {
+      setSavingLang(false)
+    }
+  }
+
+  if (step === 'lang') {
+    return (
+      <Screen scroll testID="pantalla-idioma">
+        <Pressable onPress={() => router.back()} testID="lang-back">
+          <Text style={styles.back}>{t('common.back')}</Text>
+        </Pressable>
+        <Title>{t('register.title')}</Title>
+        <Text style={styles.lead}>{t('lang.title')}</Text>
+        <Text style={styles.hint}>{t('lang.subtitle')}</Text>
+        <LanguageOptions selected={locale} onSelect={preview} />
+        <View style={{ height: 16 }} />
+        <Button label={t('lang.continue')} onPress={continueLang} disabled={savingLang} testID="lang-continue" />
+      </Screen>
+    )
+  }
+
   return (
     <Screen scroll testID="pantalla-registro">
-      <Pressable onPress={() => router.back()}>
+      <Pressable onPress={() => setStep('lang')}>
         <Text style={styles.back}>{t('common.back')}</Text>
       </Pressable>
       <Title>{t('register.title')}</Title>
