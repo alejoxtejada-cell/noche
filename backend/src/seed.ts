@@ -35,12 +35,12 @@ const USERS: DemoUser[] = [
   },
   {
     email: 'mateo@noche.demo',
-    name: 'Mateo Ríos',
-    birthDate: '1997-11-08',
+    name: 'Eduard',
+    birthDate: '1987-10-26',
     gender: 'hombre',
-    bio: 'Arquitecto. Si hay buena música me quedo. Si hay cola, me voy.',
+    bio: 'Codiciado · Padre soltero · De Surco, Lima. Me gusta hacer negocios.',
     orientation: 'heterosexual',
-    photos: ['seed/mateo.jpg', 'seed/mateo-2.jpg'],
+    photos: ['seed/eduard.jpg'],
     venueId: 'bruma-barranco',
   },
   {

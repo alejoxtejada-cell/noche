@@ -75,15 +75,15 @@ Contraseña de todas: `noche1234`
 | Correo | Quién | Para probar |
 | --- | --- | --- |
 | `lucia@noche.demo` | Lucía, mujer, 27 | Feed de hombres en Bruma |
-| `mateo@noche.demo` | Mateo, hombre, 29 | Feed de mujeres en Bruma |
+| `mateo@noche.demo` | Eduard, hombre, 39 | Feed de mujeres en Bruma |
 | `alonso@noche.demo` | Alonso, hombre | Match con Camila: él todavía no puede escribir |
 | `camila@noche.demo` | Camila, mujer | El otro lado de ese match: ella escribe primero |
 | `renata@noche.demo` | Renata, mujer | Chat ya abierto con Diego |
 | `diego@noche.demo` | Diego, hombre | Puede responder porque Renata ya escribió |
 
-En el login también hay dos atajos: Lucía y Mateo.
+En el login también hay dos atajos: Lucía y Eduard.
 
-Lucía, Mateo y el resto del grupo de Bruma ya están dentro de **Bruma Social Club (ejemplo)**, en Barranco. Andrea está en Miraflores y Luis en San Isidro, así que no salen en ese feed.
+Lucía, Eduard y el resto del grupo de Bruma ya están dentro de **Bruma Social Club (ejemplo)**, en Barranco. Andrea está en Miraflores y Luis en San Isidro, así que no salen en ese feed.
 
 ## Probar el flujo completo
 

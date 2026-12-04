@@ -111,8 +111,8 @@ export default function Ingresar() {
                 <Text style={styles.demoName}>Lucía</Text>
               </Pressable>
               <Pressable testID="demo-mateo" style={styles.demoChip} onPress={() => submit('mateo@noche.demo', 'noche1234')}>
-                <Image source={{ uri: mediaUrl('/uploads/seed/mateo.jpg') }} style={styles.demoAvatar} />
-                <Text style={styles.demoName}>Mateo</Text>
+                <Image source={{ uri: mediaUrl('/uploads/seed/eduard.jpg') }} style={styles.demoAvatar} />
+                <Text style={styles.demoName}>Eduard</Text>
               </Pressable>
             </View>
           </View>
