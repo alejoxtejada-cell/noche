@@ -224,6 +224,40 @@
     "INTERES": "Choose who you want to meet",
     "INTERES_KIND": "Interest can only be lobita, lobito, or other",
     "MATCH": "Match not found",
-    "PHOTOS_RANGE": "Add 1 to 6 photos"
+    "PHOTOS_RANGE": "Add 1 to 6 photos",
+    "FECHA": "Invalid date",
+    "SIGNO": "Choose a sign",
+    "ELEMENTO": "Choose an element"
+  },
+  "zodiac": {
+    "lead": "The date suggests the sign. You can change it.",
+    "birth": "Birth date",
+    "birthPlaceholder": "1999-08-10",
+    "sign": "Sign",
+    "prioritize": "Prioritize compatibility",
+    "elementsLabel": "Preferred elements",
+    "favoritesLabel": "Favorite signs",
+    "none": "No sign yet.",
+    "badge": "{percent}%",
+    "signs": {
+      "aries": "Aries",
+      "taurus": "Taurus",
+      "gemini": "Gemini",
+      "cancer": "Cancer",
+      "leo": "Leo",
+      "virgo": "Virgo",
+      "libra": "Libra",
+      "scorpio": "Scorpio",
+      "sagittarius": "Sagittarius",
+      "capricorn": "Capricorn",
+      "aquarius": "Aquarius",
+      "pisces": "Pisces"
+    },
+    "elements": {
+      "fire": "Fire",
+      "earth": "Earth",
+      "air": "Air",
+      "water": "Water"
+    }
   }
 }

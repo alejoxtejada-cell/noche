@@ -1,4 +1,5 @@
 import type { TFunction } from '../i18n/translate'
+import type { ElementName, Sign } from './zodiac'
 
 export type Gender = 'mujer' | 'hombre' | 'otro'
 
@@ -22,6 +23,11 @@ export type User = {
   gender: Gender
   bio: string
   interestedIn: Gender[]
+  birthDate: string | null
+  zodiac: Sign | null
+  zodiacPriority: boolean
+  zodiacElements: ElementName[]
+  zodiacSigns: Sign[]
   photos: Photo[]
   checkin: Checkin | null
 }
@@ -48,6 +54,9 @@ export type Person = {
   verificado: boolean
   local: string
   distrito: string
+  birthDate: string | null
+  zodiac: Sign | null
+  compatibilidad: number
 }
 
 export type MatchPreview = {

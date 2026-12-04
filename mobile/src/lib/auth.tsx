@@ -3,12 +3,15 @@ import { api } from './api'
 import { connectSocket, disconnectSocket } from './realtime'
 import { clearToken, loadToken, saveToken } from './storage'
 import type { Gender, User } from './types'
+import type { Sign } from './zodiac'
 
 type RegisterInput = {
   email: string
   password: string
   name: string
-  age: number
+  age?: number
+  birthDate?: string
+  zodiac?: Sign
   gender: Gender
   bio: string
   interestedIn: Gender[]

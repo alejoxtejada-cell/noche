@@ -224,6 +224,40 @@
     "INTERES": "اختر من تريد أن تتعرف إليه",
     "INTERES_KIND": "الاهتمام لا يكون إلا Lobita أو Lobito أو آخر",
     "MATCH": "التطابق غير موجود",
-    "PHOTOS_RANGE": "أضف من صورة إلى 6 صور"
+    "PHOTOS_RANGE": "أضف من صورة إلى 6 صور",
+    "FECHA": "تاريخ غير صالح",
+    "SIGNO": "اختر برجًا",
+    "ELEMENTO": "اختر عنصرًا"
+  },
+  "zodiac": {
+    "lead": "يقترح التاريخ البرج. يمكنك تغييره.",
+    "birth": "تاريخ الميلاد",
+    "birthPlaceholder": "1999-08-10",
+    "sign": "البرج",
+    "prioritize": "تفضيل التوافق",
+    "elementsLabel": "عناصر مفضلة",
+    "favoritesLabel": "أبراج مفضلة",
+    "none": "لا برج بعد.",
+    "badge": "{percent}%",
+    "signs": {
+      "aries": "الحمل",
+      "taurus": "الثور",
+      "gemini": "الجوزاء",
+      "cancer": "السرطان",
+      "leo": "الأسد",
+      "virgo": "العذراء",
+      "libra": "الميزان",
+      "scorpio": "العقرب",
+      "sagittarius": "القوس",
+      "capricorn": "الجدي",
+      "aquarius": "الدلو",
+      "pisces": "الحوت"
+    },
+    "elements": {
+      "fire": "نار",
+      "earth": "تراب",
+      "air": "هواء",
+      "water": "ماء"
+    }
   }
 }

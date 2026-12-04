@@ -8,6 +8,17 @@ import { openDatabase, type DB } from './db'
 import { checkPassword, hashPassword, signToken, verifyToken } from './auth'
 import { CHECKIN_RADIUS_M, distanceMeters, isValidCoord } from './geo'
 import { canSendMessage, isGender, waitingForHer, type Gender } from './rules'
+import {
+  ageOn,
+  compatibilityScore,
+  isElement,
+  isSign,
+  parseBirthDate,
+  signFromDate,
+  type Element,
+  type Sign,
+  type ZodiacProfile,
+} from './zodiac'
 import { isMatchOpen, nightExpiresAt } from './time'
 
 export class HttpError extends Error {
@@ -98,17 +109,34 @@ export function createApp(opts: AppOptions) {
     const email = requireEmail(req.body?.email)
     const password = requirePassword(req.body?.password)
     const name = requireName(req.body?.name)
-    const age = requireAge(req.body?.age)
     const gender = requireGender(req.body?.gender)
     const bio = requireBio(req.body?.bio)
     const interestedIn = requireInterests(req.body?.interestedIn)
+    const chart = readChart(req.body ?? {}, now())
     const id = crypto.randomUUID()
     const createdAt = now().toISOString()
     try {
       db.prepare(
-        `INSERT INTO users (id, email, password_hash, name, age, gender, bio, interested_in, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      ).run(id, email, hashPassword(password), name, age, gender, bio, JSON.stringify(interestedIn), createdAt)
+        `INSERT INTO users (
+           id, email, password_hash, name, age, gender, bio, interested_in, created_at,
+           birth_date, zodiac, zodiac_priority, zodiac_elements, zodiac_signs
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ).run(
+        id,
+        email,
+        hashPassword(password),
+        name,
+        chart.age,
+        gender,
+        bio,
+        JSON.stringify(interestedIn),
+        createdAt,
+        chart.birthDate,
+        chart.sign,
+        chart.prioritize ? 1 : 0,
+        JSON.stringify(chart.elements),
+        JSON.stringify(chart.favorites),
+      )
     } catch (error) {
       if (isUnique(error)) throw new HttpError(409, 'Ese correo ya está registrado', 'CORREO_USADO')
       throw error
@@ -134,17 +162,27 @@ export function createApp(opts: AppOptions) {
     const userId = (req as Authed).userId
     const current = mustUser(db, userId)
     const name = req.body?.name === undefined ? current.name : requireName(req.body.name)
-    const age = req.body?.age === undefined ? current.age : requireAge(req.body.age)
     const gender = req.body?.gender === undefined ? (current.gender as Gender) : requireGender(req.body.gender)
     const bio = req.body?.bio === undefined ? current.bio : requireBio(req.body.bio)
     const interestedIn =
       req.body?.interestedIn === undefined ? parseInterests(current.interested_in) : requireInterests(req.body.interestedIn)
-    db.prepare('UPDATE users SET name = ?, age = ?, gender = ?, bio = ?, interested_in = ? WHERE id = ?').run(
+    const chart = readChart(req.body ?? {}, now(), { ...profileOf(current), age: current.age })
+    db.prepare(
+      `UPDATE users
+       SET name = ?, age = ?, gender = ?, bio = ?, interested_in = ?,
+           birth_date = ?, zodiac = ?, zodiac_priority = ?, zodiac_elements = ?, zodiac_signs = ?
+       WHERE id = ?`,
+    ).run(
       name,
-      age,
+      chart.age,
       gender,
       bio,
       JSON.stringify(interestedIn),
+      chart.birthDate,
+      chart.sign,
+      chart.prioritize ? 1 : 0,
+      JSON.stringify(chart.elements),
+      JSON.stringify(chart.favorites),
       userId,
     )
     res.json({ usuario: publicMe(db, userId, now()) })
@@ -276,23 +314,31 @@ export function createApp(opts: AppOptions) {
       )
       .all(checkin.venue_id, now().toISOString(), userId, userId, userId, userId) as FeedRow[]
 
+    const mine = profileOf(me)
     const gente = rows
       .filter((row) => {
         const theirs = parseInterests(row.interested_in)
         return myInterests.includes(row.gender as Gender) && theirs.includes(me.gender as Gender)
       })
-      .map((row) => ({
-        id: row.id,
-        name: row.name,
-        age: row.age,
-        gender: row.gender,
-        bio: row.bio,
-        interestedIn: parseInterests(row.interested_in),
-        photos: photosOf(db, row.id),
-        verificado: row.checkin_verified === 1,
-        local: row.venue_name,
-        distrito: row.district,
-      }))
+      .map((row) => {
+        const chart = profileOf(row)
+        return {
+          id: row.id,
+          name: row.name,
+          age: row.age,
+          gender: row.gender,
+          bio: row.bio,
+          interestedIn: parseInterests(row.interested_in),
+          photos: photosOf(db, row.id),
+          verificado: row.checkin_verified === 1,
+          local: row.venue_name,
+          distrito: row.district,
+          birthDate: chart.birthDate,
+          zodiac: chart.sign,
+          compatibilidad: compatibilityScore(mine, chart),
+        }
+      })
+      .sort((a, b) => b.compatibilidad - a.compatibilidad || a.name.localeCompare(b.name) || a.id.localeCompare(b.id))
 
     res.json({
       local: {
@@ -509,6 +555,11 @@ type UserRow = {
   bio: string
   interested_in: string
   created_at: string
+  birth_date?: string | null
+  zodiac?: string | null
+  zodiac_priority?: number | null
+  zodiac_elements?: string | null
+  zodiac_signs?: string | null
 }
 
 type VenueRow = {
@@ -589,6 +640,11 @@ function publicMe(db: DB, userId: string, at: Date) {
     gender: user.gender,
     bio: user.bio,
     interestedIn: parseInterests(user.interested_in),
+    birthDate: profileOf(user).birthDate,
+    zodiac: profileOf(user).sign,
+    zodiacPriority: profileOf(user).prioritize,
+    zodiacElements: profileOf(user).elements,
+    zodiacSigns: profileOf(user).favorites,
     photos: photosOf(db, user.id),
     checkin: checkin
       ? {
@@ -754,6 +810,92 @@ function requireName(value: unknown): string {
   const name = value.trim().replace(/\s+/g, ' ')
   if (name.length < 2 || name.length > 40) throw new HttpError(400, 'El nombre debe tener entre 2 y 40 caracteres', 'NOMBRE')
   return name
+}
+
+function profileOf(row: UserRow): ZodiacProfile {
+  return {
+    sign: isSign(row.zodiac) ? row.zodiac : null,
+    birthDate: typeof row.birth_date === 'string' ? row.birth_date : null,
+    prioritize: row.zodiac_priority === 1,
+    elements: parseList(row.zodiac_elements, isElement),
+    favorites: parseList(row.zodiac_signs, isSign),
+  }
+}
+
+function parseList<T extends string>(raw: string | null | undefined, guard: (value: unknown) => value is T): T[] {
+  if (!raw) return []
+  try {
+    const parsed = JSON.parse(raw) as unknown
+    if (!Array.isArray(parsed)) return []
+    return [...new Set(parsed.filter(guard))]
+  } catch {
+    return []
+  }
+}
+
+function readChart(
+  body: {
+    age?: unknown
+    birthDate?: unknown
+    zodiac?: unknown
+    zodiacPriority?: unknown
+    zodiacElements?: unknown
+    zodiacSigns?: unknown
+  },
+  today: Date,
+  current?: ZodiacProfile & { age: number },
+): ZodiacProfile & { age: number } {
+  const birthProvided = body.birthDate !== undefined
+  const birthDate = birthProvided
+    ? body.birthDate === null || body.birthDate === ''
+      ? null
+      : requireBirth(body.birthDate)
+    : (current?.birthDate ?? null)
+  const signProvided = body.zodiac !== undefined && body.zodiac !== null && body.zodiac !== ''
+  let sign = signProvided ? requireSign(body.zodiac) : (current?.sign ?? null)
+  let age = current?.age
+  if (birthDate) {
+    age = ageOn(birthDate, today)
+    if (!Number.isInteger(age) || age < 18 || age > 99) {
+      throw new HttpError(400, 'Tienes que tener 18 años o más', 'EDAD')
+    }
+    if (!signProvided && (birthProvided || !sign)) sign = signFromDate(birthDate)
+  } else if (body.age !== undefined) {
+    age = requireAge(body.age)
+    if (birthProvided) sign = null
+  }
+  if (age === undefined) age = requireAge(body.age)
+  const prioritize =
+    body.zodiacPriority === undefined ? (current ? current.prioritize : Boolean(birthDate)) : body.zodiacPriority === true
+  const elements = body.zodiacElements === undefined ? (current?.elements ?? []) : requireElements(body.zodiacElements)
+  const favorites = body.zodiacSigns === undefined ? (current?.favorites ?? []) : requireSigns(body.zodiacSigns)
+  return { age, birthDate, sign, prioritize, elements, favorites }
+}
+
+function requireBirth(value: unknown): string {
+  if (typeof value !== 'string') throw new HttpError(400, 'Fecha inválida', 'FECHA')
+  const parsed = parseBirthDate(value)
+  if (!parsed) throw new HttpError(400, 'Fecha inválida', 'FECHA')
+  return parsed
+}
+
+function requireSign(value: unknown): Sign {
+  if (!isSign(value)) throw new HttpError(400, 'Elige un signo', 'SIGNO')
+  return value
+}
+
+function requireElements(value: unknown): Element[] {
+  if (!Array.isArray(value)) throw new HttpError(400, 'Elige un elemento', 'ELEMENTO')
+  const unique = [...new Set(value)]
+  if (!unique.every(isElement)) throw new HttpError(400, 'Elige un elemento', 'ELEMENTO')
+  return unique
+}
+
+function requireSigns(value: unknown): Sign[] {
+  if (!Array.isArray(value)) throw new HttpError(400, 'Elige un signo', 'SIGNO')
+  const unique = [...new Set(value)]
+  if (!unique.every(isSign)) throw new HttpError(400, 'Elige un signo', 'SIGNO')
+  return unique
 }
 
 function requireAge(value: unknown): number {

@@ -224,6 +224,40 @@
     "INTERES": "만나고 싶은 사람을 선택하세요",
     "INTERES_KIND": "관심은 Lobita, Lobito 또는 기타만 가능합니다",
     "MATCH": "매치를 찾을 수 없습니다",
-    "PHOTOS_RANGE": "사진을 1장에서 6장 추가하세요"
+    "PHOTOS_RANGE": "사진을 1장에서 6장 추가하세요",
+    "FECHA": "날짜가 올바르지 않습니다",
+    "SIGNO": "별자리를 선택하세요",
+    "ELEMENTO": "원소를 선택하세요"
+  },
+  "zodiac": {
+    "lead": "날짜가 별자리를 제안합니다. 바꿀 수 있습니다.",
+    "birth": "생년월일",
+    "birthPlaceholder": "1999-08-10",
+    "sign": "별자리",
+    "prioritize": "궁합을 우선하기",
+    "elementsLabel": "선호 원소",
+    "favoritesLabel": "좋아하는 별자리",
+    "none": "아직 별자리가 없습니다.",
+    "badge": "{percent}%",
+    "signs": {
+      "aries": "양자리",
+      "taurus": "황소자리",
+      "gemini": "쌍둥이자리",
+      "cancer": "게자리",
+      "leo": "사자자리",
+      "virgo": "처녀자리",
+      "libra": "천칭자리",
+      "scorpio": "전갈자리",
+      "sagittarius": "사수자리",
+      "capricorn": "염소자리",
+      "aquarius": "물병자리",
+      "pisces": "물고기자리"
+    },
+    "elements": {
+      "fire": "불",
+      "earth": "흙",
+      "air": "바람",
+      "water": "물"
+    }
   }
 }

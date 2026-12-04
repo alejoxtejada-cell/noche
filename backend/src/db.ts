@@ -5,6 +5,12 @@ import { VENUES } from './venues'
 
 export type DB = DatabaseSync
 
+function ensureColumn(db: DB, table: string, name: string, definition: string) {
+  const columns = db.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>
+  if (columns.some((column) => column.name === name)) return
+  db.exec(`ALTER TABLE ${table} ADD COLUMN ${name} ${definition}`)
+}
+
 export function openDatabase(dbPath: string): DB {
   fs.mkdirSync(path.dirname(dbPath), { recursive: true })
   const db = new DatabaseSync(dbPath)
@@ -104,6 +110,12 @@ function migrate(db: DB) {
     CREATE INDEX IF NOT EXISTS idx_messages_match ON messages(match_id, created_at);
     CREATE INDEX IF NOT EXISTS idx_photos_user ON photos(user_id, position);
   `)
+
+  ensureColumn(db, 'users', 'birth_date', 'TEXT')
+  ensureColumn(db, 'users', 'zodiac', 'TEXT')
+  ensureColumn(db, 'users', 'zodiac_priority', 'INTEGER NOT NULL DEFAULT 0')
+  ensureColumn(db, 'users', 'zodiac_elements', "TEXT NOT NULL DEFAULT '[]'")
+  ensureColumn(db, 'users', 'zodiac_signs', "TEXT NOT NULL DEFAULT '[]'")
 
   const upsert = db.prepare(`
     INSERT INTO venues (id, name, district, address, lat, lng, blurb, ejemplo, sort_order)

@@ -10,6 +10,7 @@ import { API_URL, api } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { colors, font } from '../lib/theme'
 import { GENDERS, genderLabel, type Gender } from '../lib/types'
+import { SIGN_GLYPH, SIGNS, ageOn, parseBirthDate, signFromDate, type Sign } from '../lib/zodiac'
 
 type LocalPhoto = { uri: string; name: string; type: string; file?: Blob }
 
@@ -19,14 +20,15 @@ export default function Registro() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [age, setAge] = useState('')
+  const [birthDate, setBirthDate] = useState('')
+  const [sign, setSign] = useState<Sign | null>(null)
   const [gender, setGender] = useState<Gender | null>(null)
   const [interests, setInterests] = useState<Gender[]>([])
   const [bio, setBio] = useState('')
   const [photos, setPhotos] = useState<LocalPhoto[]>([])
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const [step, setStep] = useState<'lang' | 'form'>('lang')
+  const [step, setStep] = useState<'lang' | 'zodiac' | 'form'>('lang')
   const [savingLang, setSavingLang] = useState(false)
 
   if (user && user.photos.length > 0) {
@@ -63,11 +65,10 @@ export default function Registro() {
 
   async function submit() {
     setError('')
-    const parsedAge = Number(age)
+    if (!birthDate || !sign) return setError(t('errors.FECHA'))
     if (name.trim().length < 2) return setError(t('errors.NOMBRE'))
     if (!email.includes('@')) return setError(t('errors.CORREO'))
     if (password.length < 8) return setError(t('errors.CLAVE_MIN'))
-    if (!Number.isInteger(parsedAge) || parsedAge < 18) return setError(t('errors.EDAD'))
     if (!gender) return setError(t('errors.GENERO'))
     if (interests.length === 0) return setError(t('errors.INTERES'))
     if (bio.trim().length < 1) return setError(t('errors.BIO'))
@@ -79,7 +80,8 @@ export default function Registro() {
         name: name.trim(),
         email: email.trim(),
         password,
-        age: parsedAge,
+        birthDate,
+        zodiac: sign,
         gender,
         bio: bio.trim(),
         interestedIn: interests,
@@ -105,7 +107,7 @@ export default function Registro() {
     setSavingLang(true)
     try {
       await commit()
-      setStep('form')
+      setStep('zodiac')
     } finally {
       setSavingLang(false)
     }
@@ -127,9 +129,62 @@ export default function Registro() {
     )
   }
 
+  const parsedBirth = parseBirthDate(birthDate)
+  const derivedAge = parsedBirth ? ageOn(parsedBirth) : null
+
+  function onBirth(value: string) {
+    setBirthDate(value)
+    const parsed = parseBirthDate(value)
+    if (parsed) setSign(signFromDate(parsed))
+  }
+
+  function continueZodiac() {
+    if (!parsedBirth || !sign) return setError(t('errors.FECHA'))
+    if (derivedAge === null || derivedAge < 18) return setError(t('errors.EDAD'))
+    setError('')
+    setStep('form')
+  }
+
+  if (step === 'zodiac') {
+    return (
+      <Screen scroll testID="pantalla-zodiaco">
+        <Pressable onPress={() => setStep('lang')} testID="zodiac-back">
+          <Text style={styles.back}>{t('common.back')}</Text>
+        </Pressable>
+        <Title>{t('register.title')}</Title>
+        <Text style={styles.lead}>{t('zodiac.lead')}</Text>
+        <Field
+          label={t('zodiac.birth')}
+          testID="zodiac-date"
+          autoCapitalize="none"
+          value={birthDate}
+          onChangeText={onBirth}
+          placeholder={t('zodiac.birthPlaceholder')}
+        />
+        {derivedAge !== null ? <Text style={styles.hint}>{t('profile.years', { age: derivedAge })}</Text> : null}
+        <Text style={styles.hint}>{t('register.adults')}</Text>
+        <Text style={styles.group}>{t('zodiac.sign')}</Text>
+        <View style={styles.row}>
+          {SIGNS.map((item) => (
+            <Chip
+              key={item}
+              label={`${SIGN_GLYPH[item]} ${t(`zodiac.signs.${item}`)}`}
+              selected={sign === item}
+              onPress={() => setSign(item)}
+              testID={`zodiac-${item}`}
+            />
+          ))}
+        </View>
+        {error ? <Notice tone="bad">{error}</Notice> : null}
+        <View style={{ height: 16 }} />
+        <Button label={t('lang.continue')} onPress={continueZodiac} testID="zodiac-continue" />
+      </Screen>
+    )
+  }
+
   return (
     <Screen scroll testID="pantalla-registro">
-      <Pressable onPress={() => setStep('lang')}>
+      <Pressable onPress={() => setStep('zodiac')}>
         <Text style={styles.back}>{t('common.back')}</Text>
       </Pressable>
       <Title>{t('register.title')}</Title>
@@ -152,15 +207,6 @@ export default function Registro() {
         onChangeText={setPassword}
         placeholder={t('register.passwordPlaceholder')}
       />
-      <Field
-        label={t('register.age')}
-        testID="reg-age"
-        keyboardType="number-pad"
-        value={age}
-        onChangeText={setAge}
-        placeholder={t('register.agePlaceholder')}
-      />
-      <Text style={styles.hint}>{t('register.adults')}</Text>
       <Text style={styles.group}>{t('register.gender')}</Text>
       <View style={styles.row}>
         {GENDERS.map((item) => (

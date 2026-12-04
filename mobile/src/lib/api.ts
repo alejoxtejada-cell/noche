@@ -1,4 +1,5 @@
 import type { ChatMessage, Gender, Match, Person, User, Venue } from './types'
+import type { ElementName, Sign } from './zodiac'
 
 const configured = process.env.EXPO_PUBLIC_API_URL
 export const API_URL = !configured || configured === 'same' ? '' : configured.replace(/\/$/, '')
@@ -66,7 +67,9 @@ export const api = {
     email: string
     password: string
     name: string
-    age: number
+    age?: number
+    birthDate?: string
+    zodiac?: Sign
     gender: Gender
     bio: string
     interestedIn: Gender[]
@@ -74,8 +77,12 @@ export const api = {
   login: (email: string, password: string) =>
     request<{ token: string; usuario: User }>('/api/auth/login', { body: { email, password } }),
   me: (token: string) => request<{ usuario: User }>('/api/me', { token }),
-  update: (token: string, body: Partial<Pick<User, 'name' | 'age' | 'gender' | 'bio' | 'interestedIn'>>) =>
-    request<{ usuario: User }>('/api/me', { method: 'PATCH', token, body }),
+  update: (
+    token: string,
+    body: Partial<
+      Pick<User, 'name' | 'age' | 'gender' | 'bio' | 'interestedIn' | 'birthDate' | 'zodiac' | 'zodiacPriority'>
+    > & { zodiacElements?: ElementName[]; zodiacSigns?: Sign[] },
+  ) => request<{ usuario: User }>('/api/me', { method: 'PATCH', token, body }),
   foto: (token: string, form: FormData) => request<{ usuario: User }>('/api/me/fotos', { token, form }),
   borrarFoto: (token: string, id: string) => request<{ usuario: User }>(`/api/me/fotos/${id}`, { method: 'DELETE', token }),
   checkin: (token: string, body: { venueId: string; latitude?: number; longitude?: number; manual?: boolean }) =>

@@ -224,6 +224,40 @@
     "INTERES": "Выбери, кого хочешь узнать",
     "INTERES_KIND": "Интерес может быть только Lobita, Lobito или другое",
     "MATCH": "Мэтч не найден",
-    "PHOTOS_RANGE": "Добавь от 1 до 6 фото"
+    "PHOTOS_RANGE": "Добавь от 1 до 6 фото",
+    "FECHA": "Некорректная дата",
+    "SIGNO": "Выбери знак",
+    "ELEMENTO": "Выбери стихию"
+  },
+  "zodiac": {
+    "lead": "Дата подсказывает знак. Его можно изменить.",
+    "birth": "Дата рождения",
+    "birthPlaceholder": "1999-08-10",
+    "sign": "Знак",
+    "prioritize": "Сначала совместимость",
+    "elementsLabel": "Предпочитаемые стихии",
+    "favoritesLabel": "Любимые знаки",
+    "none": "Знака пока нет.",
+    "badge": "{percent}%",
+    "signs": {
+      "aries": "Овен",
+      "taurus": "Телец",
+      "gemini": "Близнецы",
+      "cancer": "Рак",
+      "leo": "Лев",
+      "virgo": "Дева",
+      "libra": "Весы",
+      "scorpio": "Скорпион",
+      "sagittarius": "Стрелец",
+      "capricorn": "Козерог",
+      "aquarius": "Водолей",
+      "pisces": "Рыбы"
+    },
+    "elements": {
+      "fire": "Огонь",
+      "earth": "Земля",
+      "air": "Воздух",
+      "water": "Вода"
+    }
   }
 }

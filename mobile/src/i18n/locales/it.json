@@ -224,6 +224,40 @@
     "INTERES": "Scegli chi vuoi conoscere",
     "INTERES_KIND": "L'interesse può essere solo lobita, lobito o altro",
     "MATCH": "Match non trovato",
-    "PHOTOS_RANGE": "Aggiungi da 1 a 6 foto"
+    "PHOTOS_RANGE": "Aggiungi da 1 a 6 foto",
+    "FECHA": "Data non valida",
+    "SIGNO": "Scegli un segno",
+    "ELEMENTO": "Scegli un elemento"
+  },
+  "zodiac": {
+    "lead": "La data suggerisce il segno. Puoi cambiarlo.",
+    "birth": "Data di nascita",
+    "birthPlaceholder": "1999-08-10",
+    "sign": "Segno",
+    "prioritize": "Dare priorità alla compatibilità",
+    "elementsLabel": "Elementi preferiti",
+    "favoritesLabel": "Segni preferiti",
+    "none": "Ancora nessun segno.",
+    "badge": "{percent}%",
+    "signs": {
+      "aries": "Ariete",
+      "taurus": "Toro",
+      "gemini": "Gemelli",
+      "cancer": "Cancro",
+      "leo": "Leone",
+      "virgo": "Vergine",
+      "libra": "Bilancia",
+      "scorpio": "Scorpione",
+      "sagittarius": "Sagittario",
+      "capricorn": "Capricorno",
+      "aquarius": "Acquario",
+      "pisces": "Pesci"
+    },
+    "elements": {
+      "fire": "Fuoco",
+      "earth": "Terra",
+      "air": "Aria",
+      "water": "Acqua"
+    }
   }
 }

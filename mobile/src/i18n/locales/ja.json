@@ -224,6 +224,40 @@
     "INTERES": "会いたい相手を選んでください",
     "INTERES_KIND": "興味は Lobita、Lobito、またはその他だけです",
     "MATCH": "マッチが見つかりません",
-    "PHOTOS_RANGE": "写真を1〜6枚追加してください"
+    "PHOTOS_RANGE": "写真を1〜6枚追加してください",
+    "FECHA": "日付が無効です",
+    "SIGNO": "星座を選んでください",
+    "ELEMENTO": "エレメントを選んでください"
+  },
+  "zodiac": {
+    "lead": "日付から星座を提案します。変更できます。",
+    "birth": "生年月日",
+    "birthPlaceholder": "1999-08-10",
+    "sign": "星座",
+    "prioritize": "相性を優先する",
+    "elementsLabel": "好みのエレメント",
+    "favoritesLabel": "好きな星座",
+    "none": "まだ星座がありません。",
+    "badge": "{percent}%",
+    "signs": {
+      "aries": "牡羊座",
+      "taurus": "牡牛座",
+      "gemini": "双子座",
+      "cancer": "蟹座",
+      "leo": "獅子座",
+      "virgo": "乙女座",
+      "libra": "天秤座",
+      "scorpio": "蠍座",
+      "sagittarius": "射手座",
+      "capricorn": "山羊座",
+      "aquarius": "水瓶座",
+      "pisces": "魚座"
+    },
+    "elements": {
+      "fire": "火",
+      "earth": "土",
+      "air": "風",
+      "water": "水"
+    }
   }
 }

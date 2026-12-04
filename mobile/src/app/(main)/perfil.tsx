@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Image, StyleSheet, View } from 'react-native'
+import { Image, Platform, Pressable, StyleSheet, View } from 'react-native'
 import { router } from 'expo-router'
 import * as ImagePicker from 'expo-image-picker'
 import { LanguageOptions } from '../../components/LanguageOptions'
@@ -11,6 +11,7 @@ import { useAuth } from '../../lib/auth'
 import { cierreEn } from '../../lib/format'
 import { colors, font, glassSurface } from '../../lib/theme'
 import { GENDERS, buscaLabel, genderLabel, type Gender } from '../../lib/types'
+import { ELEMENTS, SIGN_GLYPH, SIGNS, type ElementName, type Sign } from '../../lib/zodiac'
 
 export default function Perfil() {
   const { token, user, logout, setUser } = useAuth()
@@ -25,6 +26,20 @@ export default function Perfil() {
   const [busy, setBusy] = useState(false)
 
   if (!user || !token) return null
+
+  function toggle<T extends string>(list: T[], item: T): T[] {
+    return list.includes(item) ? list.filter((value) => value !== item) : [...list, item]
+  }
+
+  async function patch(body: Parameters<typeof api.update>[1]) {
+    setError('')
+    try {
+      const res = await api.update(token!, body)
+      setUser(res.usuario)
+    } catch (err) {
+      setError(translateApiError(err, t, 'profile.failSave'))
+    }
+  }
 
   async function save() {
     const parsed = Number(age)
@@ -109,6 +124,51 @@ export default function Perfil() {
       </View>
       <Button label={t('profile.addPhoto')} kind="ghost" onPress={addPhoto} testID="perfil-foto" />
       {user.photos.length === 0 ? <Notice>{t('profile.noPhotos')}</Notice> : null}
+      <View style={styles.card} testID="perfil-zodiaco">
+        <Text style={styles.cardLabel}>{t('zodiac.sign')}</Text>
+        {user.zodiac ? (
+          <View style={styles.signRow}>
+            <Text style={styles.glyph}>{SIGN_GLYPH[user.zodiac]}</Text>
+            <Text style={styles.cardTitle}>{t(`zodiac.signs.${user.zodiac}`)}</Text>
+          </View>
+        ) : (
+          <Text style={styles.cardMeta}>{t('zodiac.none')}</Text>
+        )}
+        {user.birthDate ? <Text style={styles.cardMeta}>{user.birthDate}</Text> : null}
+        <Pressable
+          testID="perfil-priority"
+          onPress={() =>
+            patch({ zodiacPriority: !user.zodiacPriority })
+          }
+          style={[styles.priority, user.zodiacPriority && styles.priorityOn]}
+        >
+          <Text style={[styles.priorityText, user.zodiacPriority && styles.priorityTextOn]}>{t('zodiac.prioritize')}</Text>
+        </Pressable>
+        <Text style={styles.group}>{t('zodiac.elementsLabel')}</Text>
+        <View style={styles.row}>
+          {ELEMENTS.map((item) => (
+            <Chip
+              key={item}
+              label={t(`zodiac.elements.${item}`)}
+              selected={user.zodiacElements.includes(item)}
+              onPress={() => patch({ zodiacElements: toggle(user.zodiacElements, item) })}
+              testID={`perfil-element-${item}`}
+            />
+          ))}
+        </View>
+        <Text style={styles.group}>{t('zodiac.favoritesLabel')}</Text>
+        <View style={styles.row}>
+          {SIGNS.map((item) => (
+            <Chip
+              key={item}
+              label={`${SIGN_GLYPH[item]} ${t(`zodiac.signs.${item}`)}`}
+              selected={user.zodiacSigns.includes(item)}
+              onPress={() => patch({ zodiacSigns: toggle(user.zodiacSigns, item) })}
+              testID={`perfil-sign-${item}`}
+            />
+          ))}
+        </View>
+      </View>
       <View style={styles.card}>
         <Text style={styles.cardLabel}>{t('profile.tonight')}</Text>
         {user.checkin ? (
@@ -196,6 +256,24 @@ const styles = StyleSheet.create({
   cardLabel: { fontFamily: font.medium, color: colors.gold, letterSpacing: 1.6, textTransform: 'uppercase', fontSize: 11 },
   cardTitle: { fontFamily: font.display, color: colors.white, fontSize: 26, marginTop: 6 },
   cardMeta: { fontFamily: font.text, color: colors.dim, marginTop: 4 },
+  signRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8 },
+  glyph: {
+    color: colors.gold,
+    fontSize: 36,
+    lineHeight: 40,
+    fontFamily: 'Georgia, "Times New Roman", serif',
+    ...(Platform.OS === 'web' ? { fontVariantEmoji: 'text' as const } : null),
+  },
+  priority: {
+    marginTop: 14,
+    borderWidth: 1,
+    borderColor: colors.line,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+  },
+  priorityOn: { backgroundColor: colors.gold, borderColor: colors.gold },
+  priorityText: { fontFamily: font.medium, color: colors.white, fontSize: 14 },
+  priorityTextOn: { color: colors.ink },
   group: {
     fontFamily: font.medium,
     color: colors.gold,

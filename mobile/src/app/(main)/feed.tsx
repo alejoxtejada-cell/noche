@@ -10,6 +10,7 @@ import { useAuth } from '../../lib/auth'
 import { cierreEn, pistaMatch } from '../../lib/format'
 import { colors, font, glassSurface } from '../../lib/theme'
 import { buscaLabel, lemas, type Match, type Person } from '../../lib/types'
+import { SIGN_GLYPH } from '../../lib/zodiac'
 
 export default function Feed() {
   const insets = useSafeAreaInsets()
@@ -151,6 +152,12 @@ export default function Feed() {
             onPress={() => setPhoto((current) => Math.min(person.photos.length - 1, current + 1))}
           />
           <View style={styles.bottom}>
+            {person.zodiac ? (
+              <View style={styles.compat} testID="feed-compat">
+                <Text style={styles.glyph}>{SIGN_GLYPH[person.zodiac]}</Text>
+                <Text style={styles.compatText}>{t('zodiac.badge', { percent: person.compatibilidad })}</Text>
+              </View>
+            ) : null}
             <Text style={styles.count}>
               {t('feed.count', { n: index + 1, total: people.length })}
               {person.photos.length > 1 ? ` · ${t('feed.photo', { n: photo + 1, total: person.photos.length })}` : ''}
@@ -223,6 +230,15 @@ const styles = StyleSheet.create({
     borderRightWidth: 0,
     borderBottomWidth: 0,
   },
+  compat: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  glyph: {
+    color: colors.gold,
+    fontSize: 22,
+    lineHeight: 26,
+    fontFamily: 'Georgia, "Times New Roman", serif',
+    ...(Platform.OS === 'web' ? { fontVariantEmoji: 'text' as const } : null),
+  },
+  compatText: { fontFamily: font.medium, color: colors.gold, fontSize: 12, letterSpacing: 1.2 },
   count: { fontFamily: font.medium, color: colors.gold, fontSize: 11, letterSpacing: 1.4, textTransform: 'uppercase' },
   name: { fontFamily: font.display, color: colors.white, fontSize: 44, lineHeight: 46 },
   nameRule: { width: 48, height: 1, backgroundColor: colors.gold },

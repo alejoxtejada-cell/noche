@@ -224,6 +224,40 @@
     "INTERES": "Wähle, wen du kennenlernen willst",
     "INTERES_KIND": "Das Interesse kann nur Lobita, Lobito oder andere sein",
     "MATCH": "Match nicht gefunden",
-    "PHOTOS_RANGE": "Füge 1 bis 6 Fotos hinzu"
+    "PHOTOS_RANGE": "Füge 1 bis 6 Fotos hinzu",
+    "FECHA": "Ungültiges Datum",
+    "SIGNO": "Wähle ein Zeichen",
+    "ELEMENTO": "Wähle ein Element"
+  },
+  "zodiac": {
+    "lead": "Das Datum schlägt das Zeichen vor. Du kannst es ändern.",
+    "birth": "Geburtsdatum",
+    "birthPlaceholder": "1999-08-10",
+    "sign": "Zeichen",
+    "prioritize": "Kompatibilität bevorzugen",
+    "elementsLabel": "Bevorzugte Elemente",
+    "favoritesLabel": "Lieblingszeichen",
+    "none": "Noch kein Zeichen.",
+    "badge": "{percent}%",
+    "signs": {
+      "aries": "Widder",
+      "taurus": "Stier",
+      "gemini": "Zwillinge",
+      "cancer": "Krebs",
+      "leo": "Löwe",
+      "virgo": "Jungfrau",
+      "libra": "Waage",
+      "scorpio": "Skorpion",
+      "sagittarius": "Schütze",
+      "capricorn": "Steinbock",
+      "aquarius": "Wassermann",
+      "pisces": "Fische"
+    },
+    "elements": {
+      "fire": "Feuer",
+      "earth": "Erde",
+      "air": "Luft",
+      "water": "Wasser"
+    }
   }
 }
